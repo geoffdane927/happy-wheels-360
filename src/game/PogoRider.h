@@ -21,6 +21,7 @@ private:
     int pogoConstraint;
     int links[13];
     int surfaceGrabHand;
+    int surfaceGrabConstraint;
     Vec2 surfaceGrabAnchor;
     bool pogoWasPressed;
     bool pogoAttached;
