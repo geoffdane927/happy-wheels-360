@@ -120,6 +120,13 @@ int main() {
                     world.Step(FIXED_DT);
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
                     level.Update(riderCenter,FIXED_DT);
+                    if (level.harpoonHit) {
+                        for (int p=0;p<PogoRider::POINT_COUNT;++p) {
+                            VerletPoint& part=world.points[rider.PointIndex(p)];
+                            part.previous.x+=4.5f;
+                            part.previous.y+=3.0f;
+                        }
+                    }
                     accumulator-=FIXED_DT;
                     ++steps;
                 }
