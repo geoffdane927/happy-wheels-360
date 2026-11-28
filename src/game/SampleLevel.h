@@ -10,7 +10,10 @@ enum TestObjectType {
     TEST_BASKETBALL,
     TEST_CHARACTER,
     TEST_TRIGGER,
-    TEST_MINE
+    TEST_MINE,
+    TEST_SPIKES,
+    TEST_BOOSTER,
+    TEST_JUMP_PAD
 };
 
 struct TestObject {
@@ -21,8 +24,10 @@ struct TestObject {
     float timer;
     bool active;
     bool fired;
+    float topOffset;
+    bool activated;
     TestObject(TestObjectType t, float x, float y, float r)
-        : type(t), position(x,y), velocity(0,0), radius(r), timer(0), active(true), fired(false) {}
+        : type(t), position(x,y), velocity(0,0), radius(r), timer(0), active(true), fired(false), topOffset(0), activated(false) {}
 };
 
 class SampleLevel {
@@ -38,6 +43,8 @@ public:
     float explosionTimer;
     int heldObject;
     bool holdingRightHand;
+    bool riderLaunched;
+    float riderLaunchSpeed;
     void Load();
     void Update(const Vec2& riderPosition, const Vec2& leftHand, const Vec2& rightHand,
                 bool grabPressed, bool releasePressed, float dt);
