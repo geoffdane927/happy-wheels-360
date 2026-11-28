@@ -32,6 +32,7 @@ public:
     bool finishReached;
     bool harpoonHit;
     bool explosionThisFrame;
+    bool explosionJustTriggered;
     Vec2 explosionPosition;
     float explosionRadius;
     float explosionTimer;
