@@ -23,6 +23,18 @@ static void DrawRider(Renderer& renderer, const VerletWorld& world, const PogoRi
     const Vec2 rf=world.points[rider.PointIndex(PogoRider::RIGHT_FOOT)].position;
     const Vec2 pt=world.points[rider.PointIndex(PogoRider::POGO_TOP)].position;
     const Vec2 pb=world.points[rider.PointIndex(PogoRider::POGO_BOTTOM)].position;
+    if (!rider.IsAlive()) {
+        renderer.Circle(head,10.0f,skin);
+        renderer.Circle(neck,5.0f,skin);
+        renderer.Circle(chest,8.0f,suit);
+        renderer.Circle(hip,7.0f,suit);
+        renderer.Line(Vec2(lh.x-5.0f,lh.y),Vec2(lh.x+5.0f,lh.y),skin,4.0f);
+        renderer.Line(Vec2(rh.x-5.0f,rh.y),Vec2(rh.x+5.0f,rh.y),skin,4.0f);
+        renderer.Line(Vec2(lf.x-6.0f,lf.y),Vec2(lf.x+6.0f,lf.y),dark,5.0f);
+        renderer.Line(Vec2(rf.x-6.0f,rf.y),Vec2(rf.x+6.0f,rf.y),dark,5.0f);
+        if (rider.PogoAttached()) renderer.Line(pt,pb,D3DCOLOR_XRGB(235,190,65),5.0f);
+        return;
+    }
     if (!rider.IsLimbDetached(PogoRider::HEAD) && !rider.IsLimbDetached(PogoRider::NECK))
         renderer.Line(head,neck,skin,4.0f);
     if (!rider.IsLimbDetached(PogoRider::NECK) && !rider.IsLimbDetached(PogoRider::CHEST))
