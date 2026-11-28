@@ -13,7 +13,7 @@ ControlEngine::ControlEngine() : havePrevious(false) {
 }
 
 void ControlEngine::Poll(GameControls& out) {
-    XINPUT_STATE state;
+    HW_XINPUT_STATE state;
     ZeroMemory(&state,sizeof(state));
     if (XInputGetState(0,&state)!=ERROR_SUCCESS) {
         out=GameControls();
