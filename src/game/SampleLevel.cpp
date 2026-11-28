@@ -92,7 +92,6 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
             o.position=holdingRightHand?rightHand:leftHand;
             o.velocity=Vec2(0,0);
             continue;
-        }
         } else if (o.type==TEST_HARPOON) {
             if (!o.fired && riderPosition.x>o.position.x-180.0f &&
                 riderPosition.x<o.position.x && riderPosition.y>o.position.y-100.0f &&
