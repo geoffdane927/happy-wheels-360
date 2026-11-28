@@ -10,7 +10,10 @@ struct GameControls {
     bool resetPressed;
     bool confirmPressed;
     bool backPressed;
-    GameControls() : moveX(0), lean(0), pogo(false), pausePressed(false), resetPressed(false), confirmPressed(false), backPressed(false) {}
+    bool menuUpPressed;
+    bool menuDownPressed;
+    GameControls() : moveX(0), lean(0), pogo(false), pausePressed(false), resetPressed(false),
+        confirmPressed(false), backPressed(false), menuUpPressed(false), menuDownPressed(false) {}
 };
 
 class ControlEngine {
