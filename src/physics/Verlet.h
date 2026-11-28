@@ -41,7 +41,7 @@ public:
 
     VerletWorld();
     int AddPoint(const Vec2& p, float mass=1.0f);
-    void AddConstraint(int a, int b, float stiffness=1.0f);
+    int AddConstraint(int a, int b, float stiffness=1.0f);
     void Step(float dt);
     void SolveConstraints();
     void CollidePoint(VerletPoint& p);
