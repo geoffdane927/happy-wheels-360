@@ -40,6 +40,6 @@ public:
     bool holdingRightHand;
     void Load();
     void Update(const Vec2& riderPosition, const Vec2& leftHand, const Vec2& rightHand,
-                bool grabPressed, float dt);
+                bool grabPressed, bool releasePressed, float dt);
     void Draw(Renderer& renderer);
 };
