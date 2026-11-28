@@ -31,6 +31,8 @@ void ControlEngine::Poll(GameControls& out) {
     out.backPressed=havePrevious && (buttons & XINPUT_GAMEPAD_B) && !(oldButtons & XINPUT_GAMEPAD_B);
     out.pausePressed=havePrevious && (buttons & XINPUT_GAMEPAD_START) && !(oldButtons & XINPUT_GAMEPAD_START);
     out.resetPressed=havePrevious && (buttons & XINPUT_GAMEPAD_BACK) && !(oldButtons & XINPUT_GAMEPAD_BACK);
+    out.menuUpPressed=havePrevious && (buttons & XINPUT_GAMEPAD_DPAD_UP) && !(oldButtons & XINPUT_GAMEPAD_DPAD_UP);
+    out.menuDownPressed=havePrevious && (buttons & XINPUT_GAMEPAD_DPAD_DOWN) && !(oldButtons & XINPUT_GAMEPAD_DPAD_DOWN);
     previous=state;
     havePrevious=true;
 }
