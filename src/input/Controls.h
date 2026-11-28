@@ -5,6 +5,8 @@
 struct GameControls {
     float moveX;
     float lean;
+    float armX;
+    float armY;
     bool pogo;
     bool pausePressed;
     bool resetPressed;
@@ -12,8 +14,11 @@ struct GameControls {
     bool backPressed;
     bool menuUpPressed;
     bool menuDownPressed;
-    GameControls() : moveX(0), lean(0), pogo(false), pausePressed(false), resetPressed(false),
-        confirmPressed(false), backPressed(false), menuUpPressed(false), menuDownPressed(false) {}
+    bool grabPressed;
+    bool pogoDropPressed;
+    GameControls() : moveX(0), lean(0), armX(0), armY(0), pogo(false), pausePressed(false),
+        resetPressed(false), confirmPressed(false), backPressed(false), menuUpPressed(false),
+        menuDownPressed(false), grabPressed(false), pogoDropPressed(false) {}
 };
 
 class ControlEngine {
