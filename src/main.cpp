@@ -111,7 +111,7 @@ int main() {
     GameControls input;
     ScreenState screen=SCREEN_MENU;
     int menuSelection=0;
-    int pauseSelection=0;
+    int pauseSelection=0;\n    bool pauseControls=false;
     ResetCourse(world,rider,level);
 
     DWORD previousTime=GetTickCount();
@@ -200,14 +200,24 @@ int main() {
                 renderer.Text(275.0f,245.0f,"BACK TO RESTART",D3DCOLOR_XRGB(235,235,245),1.5f);
             }
             if (screen==SCREEN_PAUSED) {
-                renderer.Rect(205.0f,145.0f,390.0f,220.0f,D3DCOLOR_XRGB(18,22,32));
-                renderer.Text(320.0f,165.0f,"PAUSED",D3DCOLOR_XRGB(255,255,255),3.0f);
-                renderer.Rect(245.0f,210.0f,310.0f,34.0f,pauseSelection==0?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
-                renderer.Rect(245.0f,250.0f,310.0f,34.0f,pauseSelection==1?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
-                renderer.Rect(245.0f,290.0f,310.0f,34.0f,pauseSelection==2?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
-                renderer.Text(270.0f,220.0f,"RESUME",D3DCOLOR_XRGB(255,255,255),2.0f);
-                renderer.Text(270.0f,260.0f,"RESTART",D3DCOLOR_XRGB(255,255,255),2.0f);
-                renderer.Text(270.0f,300.0f,"MAIN MENU",D3DCOLOR_XRGB(255,255,255),2.0f);
+                renderer.Rect(165.0f,125.0f,470.0f,270.0f,D3DCOLOR_XRGB(18,22,32));
+                if (pauseControls) {
+                    renderer.Text(300.0f,145.0f,"CONTROLS",D3DCOLOR_XRGB(255,255,255),3.0f);
+                    renderer.Text(205.0f,205.0f,"LEFT STICK  LEAN",D3DCOLOR_XRGB(220,230,240),1.8f);
+                    renderer.Text(205.0f,235.0f,"HOLD A  COMPRESS / RELEASE TO LAUNCH",D3DCOLOR_XRGB(220,230,240),1.8f);
+                    renderer.Text(205.0f,265.0f,"LT  RELEASE PROP OR POGO",D3DCOLOR_XRGB(220,230,240),1.8f);
+                    renderer.Text(205.0f,295.0f,"RT  GRAB OBJECT   RIGHT STICK  ARMS",D3DCOLOR_XRGB(220,230,240),1.8f);
+                    renderer.Text(205.0f,335.0f,"START/B  BACK TO PAUSE MENU",D3DCOLOR_XRGB(180,195,210),1.5f);
+                } else {
+                    renderer.Text(320.0f,145.0f,"PAUSED",D3DCOLOR_XRGB(255,255,255),3.0f);
+                    renderer.Rect(245.0f,200.0f,310.0f,38.0f,pauseSelection==0?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
+                    renderer.Rect(245.0f,248.0f,310.0f,38.0f,pauseSelection==1?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
+                    renderer.Rect(245.0f,296.0f,310.0f,38.0f,pauseSelection==2?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
+                    renderer.Text(270.0f,211.0f,"RESUME",D3DCOLOR_XRGB(255,255,255),2.0f);
+                    renderer.Text(270.0f,259.0f,"CONTROLS",D3DCOLOR_XRGB(255,255,255),2.0f);
+                    renderer.Text(270.0f,307.0f,"LEAVE LEVEL",D3DCOLOR_XRGB(255,255,255),2.0f);
+                    renderer.Text(270.0f,355.0f,"BACK RESTARTS LEVEL",D3DCOLOR_XRGB(180,195,210),1.4f);
+                }
             }
         }
         renderer.EndFrame();
