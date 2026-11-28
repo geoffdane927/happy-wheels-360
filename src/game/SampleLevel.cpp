@@ -7,6 +7,7 @@ void SampleLevel::Load() {
     finishReached=false;
     harpoonHit=false;
     explosionThisFrame=false;
+    explosionJustTriggered=false;
     explosionPosition=Vec2(0,0);
     explosionRadius=0.0f;
     explosionTimer=0.0f;
@@ -24,6 +25,7 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
                          const Vec2& rightHand, bool grabPressed, float dt) {
     if (dt<=0.0f) return;
     harpoonHit=false;
+    explosionJustTriggered=false;
     if (explosionTimer>0.0f) explosionTimer-=dt;
     explosionThisFrame=explosionTimer>0.0f;
 
@@ -109,6 +111,7 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
                 explosionRadius=165.0f;
                 explosionTimer=0.28f;
                 explosionThisFrame=true;
+                explosionJustTriggered=true;
             }
         }
     }
