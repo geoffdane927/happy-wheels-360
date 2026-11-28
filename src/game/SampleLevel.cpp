@@ -18,7 +18,7 @@ void SampleLevel::Load() {
     objects.push_back(TestObject(TEST_BASKETBALL,390.0f,385.0f,17.0f));
     objects.push_back(TestObject(TEST_CHARACTER,500.0f,355.0f,18.0f));
     objects.push_back(TestObject(TEST_TRIGGER,700.0f,410.0f,28.0f));
-    objects.push_back(TestObject(TEST_MINE,640.0f,408.0f,17.0f));
+    objects.push_back(TestObject(TEST_MINE,640.0f,408.0f,17.0f)); // Ground mine: leg-only blast test.\n    objects.push_back(TestObject(TEST_MINE,735.0f,245.0f,17.0f)); // Elevated mine: fatal torso/head test.
 }
 
 void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
