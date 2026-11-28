@@ -1,9 +1,8 @@
 #include "PogoRider.h"
 
-PogoRider::PogoRider() : base(-1), pogoWasPressed(false) {}
+PogoRider::PogoRider() : base(-1), pogoConstraint(-1), pogoWasPressed(false) {}
 
 void PogoRider::Reset(VerletWorld& world, float x, float y) {
-    // Rebuild the whole prototype rig; Reset is called on a fresh world.
     base=(int)world.points.size();
     world.AddPoint(Vec2(x,y));              // head
     world.AddPoint(Vec2(x,y+22));           // neck
@@ -26,39 +25,42 @@ void PogoRider::Reset(VerletWorld& world, float x, float y) {
     world.AddConstraint(base+LEFT_HAND,base+RIGHT_HAND,0.65f);
     world.AddConstraint(base+LEFT_FOOT,base+RIGHT_FOOT,0.65f);
     world.AddConstraint(base+HIP,base+POGO_TOP,0.95f);
-    world.AddConstraint(base+POGO_TOP,base+POGO_BOTTOM,0.85f);
+    pogoConstraint=world.AddConstraint(base+POGO_TOP,base+POGO_BOTTOM,0.9f);
     world.AddConstraint(base+POGO_BOTTOM,base+LEFT_FOOT,0.7f);
     world.AddConstraint(base+POGO_BOTTOM,base+RIGHT_FOOT,0.7f);
-    world.AddConstraint(base+CHEST,base+HIP,0.95f);
     pogoWasPressed=false;
 }
 
 void PogoRider::Update(VerletWorld& world, const GameControls& controls, float dt) {
     if (base<0 || dt<=0.0f) return;
-    const float drive=controls.moveX*420.0f*dt;
-    const float lean=controls.lean*260.0f*dt;
+
+    // Translate the whole rig without injecting artificial velocity.
+    const float drive=controls.moveX*220.0f*dt;
     for (int i=0;i<POINT_COUNT;++i) {
         VerletPoint& p=world.points[base+i];
         if (p.pinned) continue;
-        p.position.x += drive*dt;
-        p.previous.x -= drive*dt;
+        p.position.x+=drive;
+        p.previous.x+=drive;
     }
-    // Apply lean as a gentle horizontal impulse to the upper body.
+
+    // Right stick leans the rider around the pogo.
+    const float lean=controls.lean*180.0f*dt;
     VerletPoint& chest=world.points[base+CHEST];
     VerletPoint& head=world.points[base+HEAD];
-    chest.position.x += lean*dt;
-    head.position.x += lean*dt*1.25f;
+    chest.position.x+=lean;
+    chest.previous.x+=lean;
+    head.position.x+=lean*1.25f;
+    head.previous.x+=lean*1.25f;
 
-    VerletPoint& pogoTop=world.points[base+POGO_TOP];
-    VerletPoint& pogoBottom=world.points[base+POGO_BOTTOM];
-    if (controls.pogo) {
-        // Compress the pogo toward the rider while held; constraints restore it on release.
-        pogoBottom.position.y -= 520.0f*dt;
-    } else if (pogoWasPressed) {
-        // A short upward impulse on release creates a controllable spring bounce.
-        const float impulse=250.0f;
-        pogoBottom.previous.y += impulse*dt;
-        pogoTop.previous.y += impulse*dt*0.35f;
+    if (pogoConstraint>=0 && pogoConstraint<(int)world.constraints.size()) {
+        DistanceConstraint& spring=world.constraints[pogoConstraint];
+        spring.restLength=controls.pogo ? 42.0f : 66.0f;
+    }
+
+    if (!controls.pogo && pogoWasPressed) {
+        // Releasing a compressed spring gives the rider a short upward kick.
+        VerletPoint& pogoBottom=world.points[base+POGO_BOTTOM];
+        pogoBottom.previous.y+=180.0f*dt;
     }
     pogoWasPressed=controls.pogo;
 }
