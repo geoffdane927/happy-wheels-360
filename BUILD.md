@@ -2,9 +2,11 @@
 
 This repository targets the native Xbox 360 XDK.
 
-## Source files
+## Visual Studio solution
 
-Add all C++ files under src to an Xbox 360 native C++ application project. Use the headers and libraries from the same XDK installation, including XTL, XInput, and Xbox 360 Direct3D 9. Do not substitute desktop DirectX/XInput libraries.
+Open `HappyWheels360.sln` in Visual Studio 2010. The solution contains the `HappyWheels360.vcxproj` native Xbox 360 application project, with Debug and Release configurations and all current source/header files already included. The output target is named `default` so the XDK build produces `default.xex`.
+
+The project expects the legacy Xbox 360 XDK Visual C++ platform integration and `%XEDK%` environment variable. It links against the Xbox 360 XDK libraries (`d3d9`, `xapilib`, `xboxkrnl`, and `xbdm`). Use the headers and libraries from that same XDK installation; do not substitute desktop DirectX/XInput libraries. Opening the solution does not install the missing Xbox 360 platform integration.
 
 ## Gameplay and controls
 
