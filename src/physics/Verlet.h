@@ -9,6 +9,7 @@ struct Vec2 {
     Vec2 operator-(const Vec2& b) const { return Vec2(x-b.x,y-b.y); }
     Vec2 operator*(float s) const { return Vec2(x*s,y*s); }
     Vec2& operator+=(const Vec2& b) { x+=b.x; y+=b.y; return *this; }
+    Vec2& operator-=(const Vec2& b) { x-=b.x; y-=b.y; return *this; }
 };
 
 struct VerletPoint {
