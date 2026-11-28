@@ -9,6 +9,7 @@ A native Xbox 360 ragdoll-physics platformer prototype inspired by Happy Wheels,
 - RT grabs nearby props. In ragdoll mode, RT can also latch a nearby hand to the floor or either side wall; LT releases that hand.
 - Right-stick direction aims both arms. Distance from stick center controls arm reach: center tucks the hands inward, edge extends them. Arms use two-bone IK-style elbow positioning with damped, speed-limited hand motion.
 - In pogo mode, arm extension and direction create a small upper-body counter-pull, allowing the rider to lean toward or away from the pogo.
+- Spring-loaded spike pads, boosters, and jump pads: their top plates snap upward when the rider or a loose prop is on them, launching it with different strengths. Spike-pad tips are harmless cartoon styling.
 - Detachable limbs, fatal torso/head impacts, stylized mines, bottle, basketball, harpoon, checkpoint and finish.
 - Start pauses; pause menu includes Resume, Controls, Leave Level. Back restarts the level.
 
