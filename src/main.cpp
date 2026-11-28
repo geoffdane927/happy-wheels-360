@@ -104,6 +104,8 @@ int main() {
 
     DWORD previousTime=GetTickCount();
     float accumulator=0.0f;
+    bool pendingGrab=false;
+    bool pendingPogoDrop=false;
 
     for (;;) {
         const DWORD now=GetTickCount();
@@ -112,6 +114,8 @@ int main() {
         if (frameTime>0.1f) frameTime=0.1f;
         accumulator+=frameTime;
         controls.Poll(input);
+        if (input.grabPressed) pendingGrab=true;
+        if (input.pogoDropPressed) pendingPogoDrop=true;
 
         if (screen==SCREEN_MENU) {
             if (input.menuUpPressed || input.menuDownPressed) menuSelection=1-menuSelection;
@@ -128,12 +132,17 @@ int main() {
             else {
                 int steps=0;
                 while (accumulator>=FIXED_DT && steps<5) {
-                    rider.Update(world,input,FIXED_DT);
+                    GameControls stepInput=input;
+                    stepInput.grabPressed=pendingGrab;
+                    stepInput.pogoDropPressed=pendingPogoDrop;
+                    pendingGrab=false;
+                    pendingPogoDrop=false;
+                    rider.Update(world,stepInput,FIXED_DT);
                     world.Step(FIXED_DT);
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
                     const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
                     const Vec2 rightHand=world.points[rider.PointIndex(PogoRider::RIGHT_HAND)].position;
-                    level.Update(riderCenter,leftHand,rightHand,input.grabPressed,FIXED_DT);
+                    level.Update(riderCenter,leftHand,rightHand,stepInput.grabPressed,FIXED_DT);
                     if (level.explosionJustTriggered) rider.ApplyBlast(world,level.explosionPosition,level.explosionRadius);
                     if (level.harpoonHit) {
                         for (int p=0;p<PogoRider::POINT_COUNT;++p) {
