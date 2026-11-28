@@ -23,18 +23,30 @@ static void DrawRider(Renderer& renderer, const VerletWorld& world, const PogoRi
     const Vec2 rf=world.points[rider.PointIndex(PogoRider::RIGHT_FOOT)].position;
     const Vec2 pt=world.points[rider.PointIndex(PogoRider::POGO_TOP)].position;
     const Vec2 pb=world.points[rider.PointIndex(PogoRider::POGO_BOTTOM)].position;
-    renderer.Line(head,neck,skin,4.0f);
-    renderer.Line(neck,chest,suit,8.0f);
-    renderer.Line(chest,hip,suit,7.0f);
-    renderer.Line(chest,lh,skin,4.0f);
-    renderer.Line(chest,rh,skin,4.0f);
-    renderer.Line(hip,lf,dark,5.0f);
-    renderer.Line(hip,rf,dark,5.0f);
-    renderer.Circle(head,10.0f,skin);
-    renderer.Line(pt,pb,D3DCOLOR_XRGB(235,190,65),5.0f);
-    renderer.Line(Vec2(pb.x-13.0f,pb.y),Vec2(pb.x+13.0f,pb.y),D3DCOLOR_XRGB(235,190,65),4.0f);
+    if (!rider.IsLimbDetached(PogoRider::HEAD) && !rider.IsLimbDetached(PogoRider::NECK))
+        renderer.Line(head,neck,skin,4.0f);
+    if (!rider.IsLimbDetached(PogoRider::NECK) && !rider.IsLimbDetached(PogoRider::CHEST))
+        renderer.Line(neck,chest,suit,8.0f);
+    if (!rider.IsLimbDetached(PogoRider::CHEST) && !rider.IsLimbDetached(PogoRider::HIP))
+        renderer.Line(chest,hip,suit,7.0f);
+    if (!rider.IsLimbDetached(PogoRider::LEFT_HAND) && !rider.IsLimbDetached(PogoRider::CHEST))
+        renderer.Line(chest,lh,skin,4.0f);
+    if (!rider.IsLimbDetached(PogoRider::RIGHT_HAND) && !rider.IsLimbDetached(PogoRider::CHEST))
+        renderer.Line(chest,rh,skin,4.0f);
+    if (!rider.IsLimbDetached(PogoRider::LEFT_FOOT) && !rider.IsLimbDetached(PogoRider::HIP))
+        renderer.Line(hip,lf,dark,5.0f);
+    if (!rider.IsLimbDetached(PogoRider::RIGHT_FOOT) && !rider.IsLimbDetached(PogoRider::HIP))
+        renderer.Line(hip,rf,dark,5.0f);
+    if (!rider.IsLimbDetached(PogoRider::HEAD)) renderer.Circle(head,10.0f,skin);
+    if (rider.IsLimbDetached(PogoRider::LEFT_HAND)) renderer.Circle(lh,5.0f,skin);
+    if (rider.IsLimbDetached(PogoRider::RIGHT_HAND)) renderer.Circle(rh,5.0f,skin);
+    if (rider.IsLimbDetached(PogoRider::LEFT_FOOT)) renderer.Circle(lf,6.0f,dark);
+    if (rider.IsLimbDetached(PogoRider::RIGHT_FOOT)) renderer.Circle(rf,6.0f,dark);
+    if (rider.PogoAttached()) {
+        renderer.Line(pt,pb,D3DCOLOR_XRGB(235,190,65),5.0f);
+        renderer.Line(Vec2(pb.x-13.0f,pb.y),Vec2(pb.x+13.0f,pb.y),D3DCOLOR_XRGB(235,190,65),4.0f);
+    }
 }
-
 static void ResetCourse(VerletWorld& world, PogoRider& rider, SampleLevel& level) {
     world.Clear();
     world.gravity=Vec2(0.0f,980.0f);
@@ -57,7 +69,7 @@ static void DrawCourse(Renderer& r, const VerletWorld& world, const PogoRider& r
     level.Draw(r);
     DrawRider(r,world,rider);
     r.Text(12.0f,12.0f,"SAMPLE COURSE",D3DCOLOR_XRGB(245,245,245),2.0f);
-    r.Text(12.0f,28.0f,"A POGO  STICK MOVE  START PAUSE",D3DCOLOR_XRGB(205,215,225),1.4f);
+    r.Text(12.0f,28.0f,"B DROP POGO  X GRAB RELEASE  RIGHT STICK ARMS",D3DCOLOR_XRGB(205,215,225),1.4f);
     if (level.checkpointReached)
         r.Text(565.0f,20.0f,"CHECKPOINT",D3DCOLOR_XRGB(90,245,135),2.0f);
     if (level.finishReached)
@@ -119,7 +131,10 @@ int main() {
                     rider.Update(world,input,FIXED_DT);
                     world.Step(FIXED_DT);
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
-                    level.Update(riderCenter,FIXED_DT);
+                    const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
+                    const Vec2 rightHand=world.points[rider.PointIndex(PogoRider::RIGHT_HAND)].position;
+                    level.Update(riderCenter,leftHand,rightHand,input.grabPressed,FIXED_DT);
+                    if (level.explosionJustTriggered) rider.ApplyBlast(world,level.explosionPosition,level.explosionRadius);
                     if (level.harpoonHit) {
                         for (int p=0;p<PogoRider::POINT_COUNT;++p) {
                             VerletPoint& part=world.points[rider.PointIndex(p)];
@@ -154,9 +169,15 @@ int main() {
             renderer.Text(120.0f,215.0f,"RIGHT STICK LEAN",D3DCOLOR_XRGB(220,230,240),2.5f);
             renderer.Text(120.0f,260.0f,"A COMPRESS POGO",D3DCOLOR_XRGB(220,230,240),2.5f);
             renderer.Text(120.0f,305.0f,"START PAUSE",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,350.0f,"BACK RESET  B RETURN",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,350.0f,"XBOX BACK RESET  Y RETURN",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,390.0f,"B DROP POGO  X GRAB  RIGHT STICK AIM ARMS",D3DCOLOR_XRGB(220,230,240),1.6f);
         } else {
             DrawCourse(renderer,world,rider,level);
+            if (!rider.IsAlive()) {
+                renderer.Rect(245.0f,175.0f,310.0f,105.0f,D3DCOLOR_XRGB(18,22,32));
+                renderer.Text(300.0f,195.0f,"RIDER DOWN",D3DCOLOR_XRGB(255,225,180),3.0f);
+                renderer.Text(275.0f,245.0f,"BACK TO RESTART",D3DCOLOR_XRGB(235,235,245),1.5f);
+            }
             if (screen==SCREEN_PAUSED) {
                 renderer.Rect(205.0f,145.0f,390.0f,220.0f,D3DCOLOR_XRGB(18,22,32));
                 renderer.Text(320.0f,165.0f,"PAUSED",D3DCOLOR_XRGB(255,255,255),3.0f);
