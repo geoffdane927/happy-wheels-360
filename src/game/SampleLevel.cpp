@@ -9,6 +9,7 @@ void SampleLevel::Load() {
     explosionThisFrame=false;
     explosionPosition=Vec2(0,0);
     explosionRadius=0.0f;
+    explosionTimer=0.0f;
     heldObject=-1;
     holdingRightHand=false;
     objects.push_back(TestObject(TEST_HARPOON,590.0f,330.0f,18.0f));
@@ -23,7 +24,8 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
                          const Vec2& rightHand, bool grabPressed, float dt) {
     if (dt<=0.0f) return;
     harpoonHit=false;
-    explosionThisFrame=false;
+    if (explosionTimer>0.0f) explosionTimer-=dt;
+    explosionThisFrame=explosionTimer>0.0f;
 
     if (grabPressed) {
         if (heldObject>=0) {
@@ -100,11 +102,13 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
         } else if (o.type==TEST_MINE) {
             const float dx=riderPosition.x-o.position.x;
             const float dy=riderPosition.y-o.position.y;
-            if (dx*dx+dy*dy<o.radius*o.radius*9.0f) {
+            if (dx*dx+dy*dy<200.0f*200.0f) {
                 o.active=false;
                 explosionThisFrame=true;
                 explosionPosition=o.position;
-                explosionRadius=118.0f;
+                explosionRadius=165.0f;
+                explosionTimer=0.28f;
+                explosionThisFrame=true;
             }
         }
     }
