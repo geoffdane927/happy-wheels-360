@@ -104,7 +104,7 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
         } else if (o.type==TEST_MINE) {
             const float dx=riderPosition.x-o.position.x;
             const float dy=riderPosition.y-o.position.y;
-            if (dx*dx+dy*dy<200.0f*200.0f) {
+            if (dx*dx+dy*dy<165.0f*165.0f) {
                 o.active=false;
                 explosionThisFrame=true;
                 explosionPosition=o.position;
