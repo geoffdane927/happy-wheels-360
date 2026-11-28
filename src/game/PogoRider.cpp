@@ -9,8 +9,15 @@ static float ClampFloat(float v, float lo, float hi) {
 
 static float Length2D(float x,float y) { return sqrtf(x*x+y*y); }
 
+static void MovePointWithoutVelocity(VerletPoint& p, const Vec2& target, float amount) {
+    const float dx=(target.x-p.position.x)*amount;
+    const float dy=(target.y-p.position.y)*amount;
+    p.position.x+=dx; p.position.y+=dy;
+    p.previous.x+=dx; p.previous.y+=dy;
+}
+
 PogoRider::PogoRider()
-    : base(-1), pogoConstraint(-1), surfaceGrabHand(-1), surfaceGrabAnchor(0,0),
+    : base(-1), pogoConstraint(-1), surfaceGrabHand(-1), surfaceGrabConstraint(-1), surfaceGrabAnchor(0,0),
       pogoWasPressed(false), pogoAttached(true), alive(true) {
     for (int i=0;i<POINT_COUNT;++i) detached[i]=false;
     for (int i=0;i<13;++i) links[i]=-1;
@@ -48,7 +55,16 @@ void PogoRider::Reset(VerletWorld& world, float x, float y) {
     pogoAttached=true;
     alive=true;
     surfaceGrabHand=-1;
+    surfaceGrabConstraint=-1;
     for (int i=0;i<POINT_COUNT;++i) detached[i]=false;
+
+    // Lock both hands to the handlebar and both feet to the pegs while mounted.
+    const int mountPoints[4]={LEFT_HAND,RIGHT_HAND,LEFT_FOOT,RIGHT_FOOT};
+    for (int i=0;i<4;++i) {
+        VerletPoint& p=world.points[base+mountPoints[i]];
+        p.pinned=true;
+        p.inverseMass=0.0f;
+    }
 }
 
 void PogoRider::DetachPoint(VerletWorld& world, int localPoint) {
@@ -57,7 +73,14 @@ void PogoRider::DetachPoint(VerletWorld& world, int localPoint) {
     if (surfaceGrabHand==localPoint) {
         VerletPoint& grabbed=world.points[base+localPoint];
         grabbed.pinned=false; grabbed.inverseMass=1.0f; grabbed.previous=grabbed.position;
+        if (surfaceGrabConstraint>=0 && surfaceGrabConstraint<(int)world.constraints.size())
+            world.constraints[surfaceGrabConstraint].stiffness=0.0f;
         surfaceGrabHand=-1;
+        surfaceGrabConstraint=-1;
+    }
+    if (localPoint==LEFT_HAND || localPoint==RIGHT_HAND || localPoint==LEFT_FOOT || localPoint==RIGHT_FOOT) {
+        VerletPoint& limb=world.points[base+localPoint];
+        limb.pinned=false; limb.inverseMass=1.0f; limb.previous=limb.position;
     }
     const int index=base+localPoint;
     for (size_t i=0;i<world.constraints.size();++i)
@@ -89,6 +112,11 @@ void PogoRider::ApplyBlast(VerletWorld& world, const Vec2& center, float radius)
             VerletPoint& grabbed=world.points[base+surfaceGrabHand];
             grabbed.pinned=false; grabbed.inverseMass=1.0f; grabbed.previous=grabbed.position;
             surfaceGrabHand=-1;
+            surfaceGrabConstraint=-1;
+        }
+        for (int p=0;p<POINT_COUNT;++p) {
+            VerletPoint& part=world.points[base+p];
+            if (part.pinned) { part.pinned=false; part.inverseMass=1.0f; part.previous=part.position; }
         }
         for (size_t c=0;c<world.constraints.size();++c) {
             const int a=world.constraints[c].a, b=world.constraints[c].b;
@@ -135,6 +163,7 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
             hand.previous=bestAnchor;
             hand.pinned=true;
             hand.inverseMass=0.0f;
+            surfaceGrabConstraint=world.AddConstraint(base+CHEST,base+bestHand,0.82f);
         }
     }
 
@@ -145,23 +174,64 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
             hand.pinned=false;
             hand.inverseMass=1.0f;
             hand.previous=hand.position;
+            if (surfaceGrabConstraint>=0 && surfaceGrabConstraint<(int)world.constraints.size())
+                world.constraints[surfaceGrabConstraint].stiffness=0.0f;
             surfaceGrabHand=-1;
+            surfaceGrabConstraint=-1;
         } else if (pogoAttached) {
             pogoAttached=false;
             for (int i=9;i<=12;++i)
                 if (links[i]>=0 && links[i]<(int)world.constraints.size())
                     world.constraints[links[i]].stiffness=0.0f;
+            const int mountPoints[4]={LEFT_HAND,RIGHT_HAND,LEFT_FOOT,RIGHT_FOOT};
+            for (int i=0;i<4;++i) {
+                VerletPoint& p=world.points[base+mountPoints[i]];
+                p.pinned=false; p.inverseMass=1.0f; p.previous=p.position;
+            }
         }
     }
 
     VerletPoint& chest=world.points[base+CHEST];
     VerletPoint& head=world.points[base+HEAD];
     if (pogoAttached) {
-        const float lean=controls.lean*155.0f*dt;
-        chest.position.x+=lean;
-        chest.previous.x+=lean;
-        head.position.x+=lean*1.2f;
-        head.previous.x+=lean*1.2f;
+        // Keep the pogo vertical and actively rotate the rider into an upright pose.
+        MovePointWithoutVelocity(pogoBottom,Vec2(pogoTop.position.x,pogoBottom.position.y),ClampFloat(dt*12.0f,0.0f,0.35f));
+        const Vec2 targetHip(pogoTop.position.x,pogoTop.position.y-18.0f);
+        const Vec2 targetChest(pogoTop.position.x,pogoTop.position.y-45.0f);
+        const Vec2 targetNeck(pogoTop.position.x,pogoTop.position.y-66.0f);
+        const Vec2 targetHead(pogoTop.position.x,pogoTop.position.y-88.0f);
+        MovePointWithoutVelocity(world.points[base+HIP],targetHip,0.38f);
+        MovePointWithoutVelocity(chest,targetChest,0.38f);
+        MovePointWithoutVelocity(world.points[base+NECK],targetNeck,0.38f);
+        MovePointWithoutVelocity(head,targetHead,0.38f);
+
+        // The hands follow the handlebar; feet follow the two foot pegs.
+        const int mountPoints[4]={LEFT_HAND,RIGHT_HAND,LEFT_FOOT,RIGHT_FOOT};
+        const Vec2 mountTargets[4]={
+            Vec2(pogoTop.position.x-18.0f,pogoTop.position.y-2.0f),
+            Vec2(pogoTop.position.x+18.0f,pogoTop.position.y-2.0f),
+            Vec2(pogoBottom.position.x-8.0f,pogoBottom.position.y-36.0f),
+            Vec2(pogoBottom.position.x+8.0f,pogoBottom.position.y-36.0f)
+        };
+        for (int i=0;i<4;++i) {
+            VerletPoint& p=world.points[base+mountPoints[i]];
+            if (!detached[mountPoints[i]]) {
+                p.pinned=true; p.inverseMass=0.0f;
+                p.position=mountTargets[i]; p.previous=mountTargets[i];
+            }
+        }
+        const float lean=controls.lean*85.0f*dt;
+        chest.position.x+=lean; chest.previous.x+=lean;
+        world.points[base+HIP].position.x+=lean*0.55f;
+        world.points[base+HIP].previous.x+=lean*0.55f;
+        head.position.x+=lean*1.2f; head.previous.x+=lean*1.2f;
+    } else if (surfaceGrabHand>=0) {
+        // Lean now drives the torso around the planted hand for floor crawling.
+        const float crawl=controls.lean*115.0f*dt;
+        chest.position.x+=crawl; chest.previous.x+=crawl;
+        world.points[base+HIP].position.x+=crawl*0.72f;
+        world.points[base+HIP].previous.x+=crawl*0.72f;
+        head.position.x+=crawl*0.85f; head.previous.x+=crawl*0.85f;
     }
 
     // Radial stick magnitude controls arm extension: center = tucked, edge = extended.
@@ -174,23 +244,25 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
         const int elbowLocal=side==0?LEFT_ELBOW:RIGHT_ELBOW;
         if (detached[local]) continue;
         VerletPoint& hand=world.points[base+local];
-        if (surfaceGrabHand==local) continue;
+        const bool planted=(surfaceGrabHand==local);
         const float shoulderOffset=side==0?-10.0f:10.0f;
         float dx=sx, dy=sy;
         if (stickLength<0.08f) { dx=side==0?-0.55f:0.55f; dy=0.83f; }
-        const float tx=chest.position.x+shoulderOffset+dx*reach;
-        const float ty=chest.position.y+dy*reach;
-        float vx=hand.position.x-hand.previous.x;
-        float vy=hand.position.y-hand.previous.y;
-        const float desiredX=ClampFloat((tx-hand.position.x)*0.20f,-7.5f,7.5f);
-        const float desiredY=ClampFloat((ty-hand.position.y)*0.20f,-7.5f,7.5f);
-        vx=ClampFloat(vx*0.72f+(desiredX-vx)*0.28f,-8.0f,8.0f);
-        vy=ClampFloat(vy*0.72f+(desiredY-vy)*0.28f,-8.0f,8.0f);
-        hand.previous=hand.position;
-        hand.position.x+=vx;
-        hand.position.y+=vy;
+        if (!pogoAttached && !planted) {
+            const float tx=chest.position.x+shoulderOffset+dx*reach;
+            const float ty=chest.position.y+dy*reach;
+            float vx=hand.position.x-hand.previous.x;
+            float vy=hand.position.y-hand.previous.y;
+            const float desiredX=ClampFloat((tx-hand.position.x)*0.20f,-7.5f,7.5f);
+            const float desiredY=ClampFloat((ty-hand.position.y)*0.20f,-7.5f,7.5f);
+            vx=ClampFloat(vx*0.72f+(desiredX-vx)*0.28f,-8.0f,8.0f);
+            vy=ClampFloat(vy*0.72f+(desiredY-vy)*0.28f,-8.0f,8.0f);
+            hand.previous=hand.position;
+            hand.position.x+=vx;
+            hand.position.y+=vy;
+        }
 
-        // Two-bone inverse-kinematics elbow placement (upper/lower arm = 27 units).
+        // Recalculate the elbow even for a planted hand, keeping the arm visible.
         const Vec2 shoulder(chest.position.x+shoulderOffset,chest.position.y);
         const float hx=hand.position.x-shoulder.x, hy=hand.position.y-shoulder.y;
         float d=Length2D(hx,hy);
