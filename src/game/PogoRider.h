@@ -1,5 +1,5 @@
 #pragma once
-#include "../physics/Verlet.h"
+#include " ../physics/Verlet.h"
 #include "../input/Controls.h"
 
 class PogoRider {
@@ -8,10 +8,19 @@ public:
     PogoRider();
     void Reset(VerletWorld& world, float x, float y);
     void Update(VerletWorld& world, const GameControls& controls, float dt);
+    void ApplyBlast(VerletWorld& world, const Vec2& center, float radius);
+    void DetachPoint(VerletWorld& world, int localPoint);
     int PointIndex(int localIndex) const { return base+localIndex; }
     bool IsBuilt() const { return base>=0; }
+    bool IsAlive() const { return alive; }
+    bool PogoAttached() const { return pogoAttached; }
+    bool IsLimbDetached(int localPoint) const { return localPoint>=0 && localPoint<POINT_COUNT ? detached[localPoint] : false; }
 private:
     int base;
     int pogoConstraint;
+    int links[13];
     bool pogoWasPressed;
+    bool pogoAttached;
+    bool alive;
+    bool detached[POINT_COUNT];
 };
