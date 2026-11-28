@@ -29,6 +29,7 @@ public:
     std::vector<TestObject> objects;
     bool checkpointReached;
     bool finishReached;
+    bool harpoonHit;
     void Load();
     void Update(const Vec2& riderPosition, float dt);
     void Draw(Renderer& renderer);
