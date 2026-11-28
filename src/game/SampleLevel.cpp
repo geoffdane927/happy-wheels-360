@@ -22,17 +22,16 @@ void SampleLevel::Load() {
 }
 
 void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
-                         const Vec2& rightHand, bool grabPressed, float dt) {
+                         const Vec2& rightHand, bool grabPressed, bool releasePressed, float dt) {
     if (dt<=0.0f) return;
     harpoonHit=false;
     explosionJustTriggered=false;
     if (explosionTimer>0.0f) explosionTimer-=dt;
     explosionThisFrame=explosionTimer>0.0f;
 
-    if (grabPressed) {
-        if (heldObject>=0) {
-            heldObject=-1;
-        } else {
+    if (releasePressed && heldObject>=0) heldObject=-1;
+
+    if (grabPressed && heldObject<0) {
             float best=44.0f*44.0f;
             for (size_t i=0;i<objects.size();++i) {
                 TestObject& o=objects[i];
@@ -45,8 +44,6 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
                     heldObject=(int)i;
                     holdingRightHand=rd<ld;
                 }
-            }
-        }
     }
 
     for (size_t i=0;i<objects.size();++i) {
