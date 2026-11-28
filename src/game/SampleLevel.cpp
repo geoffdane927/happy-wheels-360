@@ -6,20 +6,53 @@ void SampleLevel::Load() {
     checkpointReached=false;
     finishReached=false;
     harpoonHit=false;
-    // The course deliberately puts one of every object in a compact test lane.
+    explosionThisFrame=false;
+    explosionPosition=Vec2(0,0);
+    explosionRadius=0.0f;
+    heldObject=-1;
+    holdingRightHand=false;
     objects.push_back(TestObject(TEST_HARPOON,590.0f,330.0f,18.0f));
     objects.push_back(TestObject(TEST_BOTTLE,270.0f,405.0f,12.0f));
     objects.push_back(TestObject(TEST_BASKETBALL,390.0f,385.0f,17.0f));
     objects.push_back(TestObject(TEST_CHARACTER,500.0f,355.0f,18.0f));
     objects.push_back(TestObject(TEST_TRIGGER,700.0f,410.0f,28.0f));
+    objects.push_back(TestObject(TEST_MINE,640.0f,408.0f,17.0f));
 }
 
-void SampleLevel::Update(const Vec2& riderPosition, float dt) {
+void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
+                         const Vec2& rightHand, bool grabPressed, float dt) {
     if (dt<=0.0f) return;
     harpoonHit=false;
+    explosionThisFrame=false;
+
+    if (grabPressed) {
+        if (heldObject>=0) {
+            heldObject=-1;
+        } else {
+            float best=44.0f*44.0f;
+            for (size_t i=0;i<objects.size();++i) {
+                TestObject& o=objects[i];
+                if (!o.active || (o.type!=TEST_BOTTLE && o.type!=TEST_BASKETBALL)) continue;
+                const float dlx=o.position.x-leftHand.x, dly=o.position.y-leftHand.y;
+                const float drx=o.position.x-rightHand.x, dry=o.position.y-rightHand.y;
+                const float ld=dlx*dlx+dly*dly, rd=drx*drx+dry*dry;
+                if (ld<best || rd<best) {
+                    best=ld<rd?ld:rd;
+                    heldObject=(int)i;
+                    holdingRightHand=rd<ld;
+                }
+            }
+        }
+    }
+
     for (size_t i=0;i<objects.size();++i) {
         TestObject& o=objects[i];
         if (!o.active) continue;
+        if ((int)i==heldObject) {
+            o.position=holdingRightHand?rightHand:leftHand;
+            o.velocity=Vec2(0,0);
+            continue;
+        }
         if (o.type==TEST_HARPOON) {
             if (!o.fired && riderPosition.x>o.position.x-180.0f &&
                 riderPosition.x<o.position.x && riderPosition.y>o.position.y-100.0f &&
@@ -33,15 +66,15 @@ void SampleLevel::Update(const Vec2& riderPosition, float dt) {
                 if (o.position.x<riderPosition.x+24.0f && o.position.x>riderPosition.x-24.0f &&
                     o.position.y>riderPosition.y-85.0f && o.position.y<riderPosition.y+85.0f) {
                     o.active=false;
-                    harpoonHit=true; // The player receives a brief physics shove, with no injury visuals.
+                    harpoonHit=true;
                 }
             }
         } else if (o.type==TEST_BOTTLE) {
             const float dx=riderPosition.x-o.position.x;
             const float dy=riderPosition.y-o.position.y;
             if (dx*dx+dy*dy<82.0f*82.0f) {
-                o.active=false; // Bottle breaks into a simple particle-free visual pop.
-                o.timer=0.25f;
+                o.active=false;
+                if (heldObject==(int)i) heldObject=-1;
             }
         } else if (o.type==TEST_BASKETBALL) {
             o.velocity.y+=760.0f*dt;
@@ -64,6 +97,15 @@ void SampleLevel::Update(const Vec2& riderPosition, float dt) {
                 o.fired=true;
             }
             if (riderPosition.x>o.position.x+70.0f) finishReached=true;
+        } else if (o.type==TEST_MINE) {
+            const float dx=riderPosition.x-o.position.x;
+            const float dy=riderPosition.y-o.position.y;
+            if (dx*dx+dy*dy<o.radius*o.radius*9.0f) {
+                o.active=false;
+                explosionThisFrame=true;
+                explosionPosition=o.position;
+                explosionRadius=118.0f;
+            }
         }
     }
 }
@@ -98,6 +140,16 @@ void SampleLevel::Draw(Renderer& r) {
             r.Rect(o.position.x-22.0f,o.position.y-46.0f,44.0f,46.0f,D3DCOLOR_XRGB(45,55,65));
             r.Rect(o.position.x-17.0f,o.position.y-41.0f,34.0f,36.0f,color);
             r.Text(o.position.x-15.0f,o.position.y-34.0f,"GO",D3DCOLOR_XRGB(25,35,35),2.0f);
+        } else if (o.type==TEST_MINE) {
+            r.Circle(o.position,o.radius,D3DCOLOR_XRGB(65,70,78));
+            r.Circle(o.position,o.radius-5.0f,D3DCOLOR_XRGB(125,135,145));
+            r.Rect(o.position.x-4.0f,o.position.y-21.0f,8.0f,8.0f,D3DCOLOR_XRGB(235,85,55));
+            r.Line(Vec2(o.position.x-11.0f,o.position.y+8.0f),Vec2(o.position.x+11.0f,o.position.y+8.0f),D3DCOLOR_XRGB(35,35,40),2.0f);
         }
+    }
+    if (explosionThisFrame) {
+        r.Circle(explosionPosition,explosionRadius,D3DCOLOR_XRGB(245,175,65));
+        r.Circle(explosionPosition,explosionRadius*0.65f,D3DCOLOR_XRGB(245,220,125));
+        r.Circle(explosionPosition,explosionRadius*0.32f,D3DCOLOR_XRGB(255,245,205));
     }
 }
