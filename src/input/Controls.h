@@ -8,7 +8,9 @@ struct GameControls {
     bool pogo;
     bool pausePressed;
     bool resetPressed;
-    GameControls() : moveX(0), lean(0), pogo(false), pausePressed(false), resetPressed(false) {}
+    bool confirmPressed;
+    bool backPressed;
+    GameControls() : moveX(0), lean(0), pogo(false), pausePressed(false), resetPressed(false), confirmPressed(false), backPressed(false) {}
 };
 
 class ControlEngine {
