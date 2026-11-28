@@ -200,9 +200,9 @@ int main() {
             renderer.Rect(0,0,800,480,D3DCOLOR_XRGB(23,31,46));
             renderer.Text(115.0f,75.0f,"CONTROLS",D3DCOLOR_XRGB(245,245,250),4.0f);
             renderer.Text(120.0f,170.0f,"LEFT STICK LEAN",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,215.0f,"RIGHT STICK POINT ARMS",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,215.0f,"RIGHT STICK AIM / ARM REACH",D3DCOLOR_XRGB(220,230,240),2.5f);
             renderer.Text(120.0f,260.0f,"HOLD A COMPRESS / RELEASE TO LAUNCH",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,305.0f,"LT RELEASE  RT GRAB OBJECTS",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,305.0f,"LT RELEASE  RT GRAB / WALLS IN RAGDOLL",D3DCOLOR_XRGB(220,230,240),2.5f);
             renderer.Text(120.0f,350.0f,"START PAUSE  BACK RESTART",D3DCOLOR_XRGB(220,230,240),2.5f);
             renderer.Text(120.0f,390.0f,"NO WALKING: LEAN, BALANCE AND CONTROL BOTH ARMS",D3DCOLOR_XRGB(220,230,240),1.6f);
         } else {
@@ -219,7 +219,7 @@ int main() {
                     renderer.Text(205.0f,205.0f,"LEFT STICK  LEAN",D3DCOLOR_XRGB(220,230,240),1.8f);
                     renderer.Text(205.0f,235.0f,"HOLD A  COMPRESS / RELEASE TO LAUNCH",D3DCOLOR_XRGB(220,230,240),1.8f);
                     renderer.Text(205.0f,265.0f,"LT  RELEASE PROP OR POGO",D3DCOLOR_XRGB(220,230,240),1.8f);
-                    renderer.Text(205.0f,295.0f,"RT  GRAB OBJECT   RIGHT STICK  ARMS",D3DCOLOR_XRGB(220,230,240),1.8f);
+                    renderer.Text(205.0f,295.0f,"RT  GRAB OBJECT / FLOOR / WALL   RIGHT STICK  ARM REACH",D3DCOLOR_XRGB(220,230,240),1.8f);
                     renderer.Text(205.0f,335.0f,"START/B  BACK TO PAUSE MENU",D3DCOLOR_XRGB(180,195,210),1.5f);
                 } else {
                     renderer.Text(320.0f,145.0f,"PAUSED",D3DCOLOR_XRGB(255,255,255),3.0f);
