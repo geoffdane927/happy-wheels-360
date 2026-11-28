@@ -110,8 +110,9 @@ void PogoRider::ApplyBlast(VerletWorld& world, const Vec2& center, float radius)
     }
     if (fatal) {
         alive=false;
-        if (surfaceGrabHand>=0) {
-            VerletPoint& grabbed=world.points[base+surfaceGrabHand];
+        if (surfaceGrabHand>=0 || surfaceGrabHand2>=0) {
+            const int firstGrab=surfaceGrabHand>=0?surfaceGrabHand:surfaceGrabHand2;
+            VerletPoint& grabbed=world.points[base+firstGrab];
             grabbed.pinned=false; grabbed.inverseMass=1.0f; grabbed.previous=grabbed.position;
             surfaceGrabHand=-1; surfaceGrabHand2=-1;
             surfaceGrabConstraint=-1; surfaceGrabConstraint2=-1;
@@ -132,7 +133,7 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
     if (base<0 || dt<=0.0f || !alive) return;
 
     // In ragdoll mode, RT latches the nearest hand to the floor or a side wall.
-    if (!pogoAttached && controls.grabPressed && surfaceGrabHand2<0) {
+    if (!pogoAttached && controls.grabPressed && (surfaceGrabHand<0 || surfaceGrabHand2<0)) {
         float best=38.0f;
         int bestHand=-1;
         Vec2 bestAnchor;
