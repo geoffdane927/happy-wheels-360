@@ -151,12 +151,12 @@ int main() {
                     pendingRelease=false;
                     GameControls riderInput=stepInput;
                     riderInput.releasePressed=stepInput.releasePressed && level.heldObject<0;
-                    rider.Update(world,riderInput,FIXED_DT);
+                    riderInput.grabPressed=stepInput.grabPressed;\n                    rider.Update(world,riderInput,FIXED_DT);
                     world.Step(FIXED_DT);
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
                     const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
                     const Vec2 rightHand=world.points[rider.PointIndex(PogoRider::RIGHT_HAND)].position;
-                    level.Update(riderCenter,leftHand,rightHand,stepInput.grabPressed,stepInput.releasePressed,FIXED_DT);
+                    level.Update(riderCenter,leftHand,rightHand,stepInput.grabPressed && !rider.HasSurfaceGrab(),stepInput.releasePressed,FIXED_DT);
                     if (level.explosionJustTriggered) rider.ApplyBlast(world,level.explosionPosition,level.explosionRadius);
                     if (level.harpoonHit) {
                         for (int p=0;p<PogoRider::POINT_COUNT;++p) {
