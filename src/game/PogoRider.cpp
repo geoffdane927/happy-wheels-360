@@ -102,17 +102,17 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
             const int local=hands[h];
             if (detached[local]) continue;
             const Vec2 p=world.points[base+local].position;
-            const float floorD=Length2D(0.0f,world.groundY-p.y);
+            const float floorY=world.groundY-3.0f;\n            const float floorD=Length2D(0.0f,floorY-p.y);
             if (p.x>world.leftWall+5.0f && p.x<world.rightWall-5.0f && floorD<best) {
-                best=floorD; bestHand=local; bestAnchor=Vec2(p.x,world.groundY);
+                best=floorD; bestHand=local; bestAnchor=Vec2(p.x,floorY);
             }
-            const float leftD=Length2D(p.x-world.leftWall,0.0f);
+            const float leftX=world.leftWall+3.0f;\n            const float leftD=Length2D(p.x-leftX,0.0f);
             if (p.y<world.groundY-4.0f && leftD<best) {
-                best=leftD; bestHand=local; bestAnchor=Vec2(world.leftWall,p.y);
+                best=leftD; bestHand=local; bestAnchor=Vec2(leftX,p.y);
             }
-            const float rightD=Length2D(p.x-world.rightWall,0.0f);
+            const float rightX=world.rightWall-3.0f;\n            const float rightD=Length2D(p.x-rightX,0.0f);
             if (p.y<world.groundY-4.0f && rightD<best) {
-                best=rightD; bestHand=local; bestAnchor=Vec2(world.rightWall,p.y);
+                best=rightD; bestHand=local; bestAnchor=Vec2(rightX,p.y);
             }
         }
         if (bestHand>=0) {
