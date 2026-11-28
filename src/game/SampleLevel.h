@@ -9,7 +9,8 @@ enum TestObjectType {
     TEST_BOTTLE,
     TEST_BASKETBALL,
     TEST_CHARACTER,
-    TEST_TRIGGER
+    TEST_TRIGGER,
+    TEST_MINE
 };
 
 struct TestObject {
@@ -30,7 +31,13 @@ public:
     bool checkpointReached;
     bool finishReached;
     bool harpoonHit;
+    bool explosionThisFrame;
+    Vec2 explosionPosition;
+    float explosionRadius;
+    int heldObject;
+    bool holdingRightHand;
     void Load();
-    void Update(const Vec2& riderPosition, float dt);
+    void Update(const Vec2& riderPosition, const Vec2& leftHand, const Vec2& rightHand,
+                bool grabPressed, float dt);
     void Draw(Renderer& renderer);
 };
