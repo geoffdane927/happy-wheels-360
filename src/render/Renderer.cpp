@@ -1,6 +1,17 @@
 #include "Renderer.h"
 #include <math.h>
 
+// Numeric fallbacks for Xbox D3D headers that omit the desktop FVF/state names.
+#ifndef D3DRS_LIGHTING
+#define D3DRS_LIGHTING ((D3DRENDERSTATETYPE)137)
+#endif
+#ifndef D3DFVF_XYZRHW
+#define D3DFVF_XYZRHW 0x004
+#endif
+#ifndef D3DFVF_DIFFUSE
+#define D3DFVF_DIFFUSE 0x040
+#endif
+
 #define SCREEN_W 800.0f
 #define SCREEN_H 480.0f
 
