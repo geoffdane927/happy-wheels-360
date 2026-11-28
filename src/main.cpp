@@ -114,8 +114,8 @@ int main() {
         if (frameTime>0.1f) frameTime=0.1f;
         accumulator+=frameTime;
         controls.Poll(input);
-        if (input.grabPressed) pendingGrab=true;
-        if (input.pogoDropPressed) pendingPogoDrop=true;
+        if (screen==SCREEN_PLAYING && input.grabPressed) pendingGrab=true;
+        if (screen==SCREEN_PLAYING && input.pogoDropPressed) pendingPogoDrop=true;
 
         if (screen==SCREEN_MENU) {
             if (input.menuUpPressed || input.menuDownPressed) menuSelection=1-menuSelection;
