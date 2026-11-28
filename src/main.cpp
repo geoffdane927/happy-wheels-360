@@ -41,10 +41,16 @@ static void DrawRider(Renderer& renderer, const VerletWorld& world, const PogoRi
         renderer.Line(neck,chest,suit,8.0f);
     if (!rider.IsLimbDetached(PogoRider::CHEST) && !rider.IsLimbDetached(PogoRider::HIP))
         renderer.Line(chest,hip,suit,7.0f);
-    if (!rider.IsLimbDetached(PogoRider::LEFT_HAND) && !rider.IsLimbDetached(PogoRider::CHEST))
-        renderer.Line(chest,lh,skin,4.0f);
-    if (!rider.IsLimbDetached(PogoRider::RIGHT_HAND) && !rider.IsLimbDetached(PogoRider::CHEST))
-        renderer.Line(chest,rh,skin,4.0f);
+    const Vec2 le=world.points[rider.PointIndex(PogoRider::LEFT_ELBOW)].position;
+    const Vec2 re=world.points[rider.PointIndex(PogoRider::RIGHT_ELBOW)].position;
+    if (!rider.IsLimbDetached(PogoRider::LEFT_HAND) && !rider.IsLimbDetached(PogoRider::CHEST)) {
+        renderer.Line(chest,le,skin,4.0f);
+        renderer.Line(le,lh,skin,4.0f);
+    }
+    if (!rider.IsLimbDetached(PogoRider::RIGHT_HAND) && !rider.IsLimbDetached(PogoRider::CHEST)) {
+        renderer.Line(chest,re,skin,4.0f);
+        renderer.Line(re,rh,skin,4.0f);
+    }
     if (!rider.IsLimbDetached(PogoRider::LEFT_FOOT) && !rider.IsLimbDetached(PogoRider::HIP))
         renderer.Line(hip,lf,dark,5.0f);
     if (!rider.IsLimbDetached(PogoRider::RIGHT_FOOT) && !rider.IsLimbDetached(PogoRider::HIP))
@@ -151,7 +157,8 @@ int main() {
                     pendingRelease=false;
                     GameControls riderInput=stepInput;
                     riderInput.releasePressed=stepInput.releasePressed && level.heldObject<0;
-                    riderInput.grabPressed=stepInput.grabPressed;\n                    rider.Update(world,riderInput,FIXED_DT);
+                    riderInput.grabPressed=stepInput.grabPressed;
+                    rider.Update(world,riderInput,FIXED_DT);
                     world.Step(FIXED_DT);
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
                     const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
