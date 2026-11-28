@@ -69,8 +69,8 @@ static void DrawMenu(Renderer& r, int selection) {
     r.Circle(Vec2(690.0f,90.0f),34.0f,D3DCOLOR_XRGB(245,205,105));
     r.Text(105.0f,72.0f,"HAPPY WHEELS 360",D3DCOLOR_XRGB(245,245,250),5.0f);
     r.Text(112.0f,116.0f,"CARTOON PHYSICS COURSE",D3DCOLOR_XRGB(125,205,230),2.0f);
-    r.Rect(225.0f,210.0f,350.0f,54.0f,D3DCOLOR_XRGB(45,65,82));
-    r.Rect(225.0f,278.0f,350.0f,54.0f,D3DCOLOR_XRGB(45,65,82));
+    r.Rect(225.0f,210.0f,350.0f,54.0f,selection==0?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(45,65,82));
+    r.Rect(225.0f,278.0f,350.0f,54.0f,selection==1?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(45,65,82));
     r.Text(270.0f,229.0f,selection==0?"> START SAMPLE COURSE":"  START SAMPLE COURSE",D3DCOLOR_XRGB(255,255,255),2.0f);
     r.Text(270.0f,297.0f,selection==1?"> CONTROLS":"  CONTROLS",D3DCOLOR_XRGB(255,255,255),2.0f);
     r.Text(215.0f,390.0f,"UP DOWN SELECT  A CONFIRM",D3DCOLOR_XRGB(180,195,210),2.0f);
@@ -160,9 +160,12 @@ int main() {
             if (screen==SCREEN_PAUSED) {
                 renderer.Rect(205.0f,145.0f,390.0f,220.0f,D3DCOLOR_XRGB(18,22,32));
                 renderer.Text(320.0f,165.0f,"PAUSED",D3DCOLOR_XRGB(255,255,255),3.0f);
-                renderer.Text(260.0f,220.0f,pauseSelection==0?"> RESUME":"  RESUME",D3DCOLOR_XRGB(255,255,255),2.0f);
-                renderer.Text(260.0f,260.0f,pauseSelection==1?"> RESTART":"  RESTART",D3DCOLOR_XRGB(255,255,255),2.0f);
-                renderer.Text(260.0f,300.0f,pauseSelection==2?"> MAIN MENU":"  MAIN MENU",D3DCOLOR_XRGB(255,255,255),2.0f);
+                renderer.Rect(245.0f,210.0f,310.0f,34.0f,pauseSelection==0?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
+                renderer.Rect(245.0f,250.0f,310.0f,34.0f,pauseSelection==1?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
+                renderer.Rect(245.0f,290.0f,310.0f,34.0f,pauseSelection==2?D3DCOLOR_XRGB(75,115,145):D3DCOLOR_XRGB(32,40,52));
+                renderer.Text(270.0f,220.0f,"RESUME",D3DCOLOR_XRGB(255,255,255),2.0f);
+                renderer.Text(270.0f,260.0f,"RESTART",D3DCOLOR_XRGB(255,255,255),2.0f);
+                renderer.Text(270.0f,300.0f,"MAIN MENU",D3DCOLOR_XRGB(255,255,255),2.0f);
             }
         }
         renderer.EndFrame();
