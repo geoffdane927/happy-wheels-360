@@ -142,7 +142,7 @@ int main() {
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
                     const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
                     const Vec2 rightHand=world.points[rider.PointIndex(PogoRider::RIGHT_HAND)].position;
-                    level.Update(riderCenter,leftHand,rightHand,stepInput.grabPressed,FIXED_DT);
+                    level.Update(riderCenter,leftHand,rightHand,(!rider.PogoAttached() && stepInput.grabPressed),FIXED_DT);
                     if (level.explosionJustTriggered) rider.ApplyBlast(world,level.explosionPosition,level.explosionRadius);
                     if (level.harpoonHit) {
                         for (int p=0;p<PogoRider::POINT_COUNT;++p) {
