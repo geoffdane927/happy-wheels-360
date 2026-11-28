@@ -21,24 +21,15 @@ Use the C++ compiler, headers, libraries, and linker supplied by the same Xbox 3
 
 Do not substitute desktop DirectX headers or desktop XInput libraries. Ensure the project is configured for the Xbox 360 target and that the XDK include/library directories are active.
 
-## Current prototype behavior
+## Gameplay and controls
 
-- Fixed 1/60-second physics updates with a capped catch-up loop.
-- Verlet integration with damping, gravity, iterative distance constraints, and simple floor/side-wall collision.
-- Articulated pogo rider with spring compression and rebound.
-- Title menu, controls page, pause menu, restart, and return-to-menu.
-- Procedural rendering and a small bitmap font; no external assets are required.
-- Harpoon projectile with soft knockback, breakable bottle interaction, bouncing basketball, mannequin character, and trigger/checkpoint/finish zone.
-
-## Controls
-
-- Left stick / D-pad left-right: move.
-- Right stick: lean.
-- A: compress/release pogo spring; confirm menu selection.
-- Start: pause / resume.
-- Xbox Back: restart the course.
-- B: return to title menu.
-- Menu navigation: D-pad up/down.
+- Fixed 1/60-second Verlet simulation and procedural Direct3D renderer.
+- A compresses/releases the pogo spring; B releases the pogo stick.
+- While detached, right stick aims the arms in two dimensions; X toggles grabbing/releasing nearby bottles and basketballs.
+- Harpoon and mine hazards apply physics impulses. Mine blasts detach limbs on nonfatal hits; head/neck/chest/pelvis hits are fatal and display Rider Down.
+- All effects are bloodless: no blood textures, particles, or decals are used.
+- Sample course includes a basketball, bottle, second mannequin, harpoon, trigger/checkpoint, and mine.
+- Start pauses, Xbox Back restarts, Y returns to the title menu.
 
 ## Important status note
 
