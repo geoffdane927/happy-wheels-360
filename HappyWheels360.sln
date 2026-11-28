@@ -1,0 +1,19 @@
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HappyWheels360", "HappyWheels360.vcxproj", "{A2A8C3F1-4B71-4A6C-9D35-3D7D5A0F3601}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Xbox 360 = Debug|Xbox 360
+		Release|Xbox 360 = Release|Xbox 360
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A2A8C3F1-4B71-4A6C-9D35-3D7D5A0F3601}.Debug|Xbox 360.ActiveCfg = Debug|Xbox 360
+		{A2A8C3F1-4B71-4A6C-9D35-3D7D5A0F3601}.Debug|Xbox 360.Build.0 = Debug|Xbox 360
+		{A2A8C3F1-4B71-4A6C-9D35-3D7D5A0F3601}.Release|Xbox 360.ActiveCfg = Release|Xbox 360
+		{A2A8C3F1-4B71-4A6C-9D35-3D7D5A0F3601}.Release|Xbox 360.Build.0 = Release|Xbox 360
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
