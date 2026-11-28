@@ -39,7 +39,7 @@ void SampleLevel::Update(const Vec2& riderPosition, float dt) {
         } else if (o.type==TEST_BOTTLE) {
             const float dx=riderPosition.x-o.position.x;
             const float dy=riderPosition.y-o.position.y;
-            if (dx*dx+dy*dy<34.0f*34.0f) {
+            if (dx*dx+dy*dy<82.0f*82.0f) {
                 o.active=false; // Bottle breaks into a simple particle-free visual pop.
                 o.timer=0.25f;
             }
@@ -59,7 +59,7 @@ void SampleLevel::Update(const Vec2& riderPosition, float dt) {
         } else if (o.type==TEST_TRIGGER) {
             const float dx=riderPosition.x-o.position.x;
             const float dy=riderPosition.y-o.position.y;
-            if (dx*dx+dy*dy<o.radius*o.radius) {
+            if (fabsf(dx)<o.radius && fabsf(dy)<125.0f) {
                 checkpointReached=true;
                 o.fired=true;
             }
