@@ -164,7 +164,7 @@ void SampleLevel::Draw(Renderer& r) {
             } else {
                 for (int k=-1;k<=1;++k) r.Line(Vec2(o.position.x+k*12.0f,top-3.0f),Vec2(o.position.x+k*12.0f,top-12.0f),topColor,3.0f);
             }
- else if (o.type==TEST_HARPOON) {
+        } else if (o.type==TEST_HARPOON) {
             r.Rect(o.position.x-24.0f,o.position.y-5.0f,30.0f,10.0f,D3DCOLOR_XRGB(105,115,125));
             r.Line(Vec2(o.position.x-3.0f,o.position.y),Vec2(o.position.x+23.0f,o.position.y),D3DCOLOR_XRGB(225,225,235),3.0f);
             r.Line(Vec2(o.position.x+23.0f,o.position.y),Vec2(o.position.x+14.0f,o.position.y-6.0f),D3DCOLOR_XRGB(245,205,95),2.0f);
