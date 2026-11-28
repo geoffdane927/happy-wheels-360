@@ -1,43 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Debug|Xbox 360">
-      <Configuration>Debug</Configuration><Platform>Xbox 360</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Release|Xbox 360">
-      <Configuration>Release</Configuration><Platform>Xbox 360</Platform>
-    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Xbox 360"><Configuration>Debug</Configuration><Platform>Xbox 360</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox 360"><Configuration>Release</Configuration><Platform>Xbox 360</Platform></ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <ProjectGuid>{A2A8C3F1-4B71-4A6C-9D35-3D7D5A0F3601}</ProjectGuid>
-    <Keyword>Xbox360Proj</Keyword><RootNamespace>HappyWheels360</RootNamespace>
+    <ProjectGuid>{A2A8C3F1-4B71-4A6C-9D35-3D7D5A0F3601}</ProjectGuid><Keyword>Xbox360Proj</Keyword><RootNamespace>HappyWheels360</RootNamespace>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType><CharacterSet>MultiByte</CharacterSet>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType><WholeProgramOptimization>true</WholeProgramOptimization><CharacterSet>MultiByte</CharacterSet>
-  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'" Label="Configuration"><ConfigurationType>Application</ConfigurationType><CharacterSet>MultiByte</CharacterSet></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'" Label="Configuration"><ConfigurationType>Application</ConfigurationType><WholeProgramOptimization>true</WholeProgramOptimization><CharacterSet>MultiByte</CharacterSet></PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings" />
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'"><Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" /></ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'"><Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" /></ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup><OutDir>$(SolutionDir)$(Configuration)\</OutDir><IntDir>$(SolutionDir)obj\$(Configuration)\</IntDir><TargetName>default</TargetName></PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
-    <ClCompile><WarningLevel>Level3</WarningLevel><Optimization>Disabled</Optimization><PrecompiledHeader>NotUsing</PrecompiledHeader><ExceptionHandling>false</ExceptionHandling><RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary><DebugInformationFormat>ProgramDatabase</DebugInformationFormat><PreprocessorDefinitions>_DEBUG;_XBOX;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(XEDK)\include\xbox;$(XEDK)\include;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
-    <Link><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>d3d9d.lib;d3dx9.lib;xapilibd.lib;xboxkrnl.lib;xbdm.lib;%(AdditionalDependencies)</AdditionalDependencies><AdditionalLibraryDirectories>$(XEDK)\lib\xbox;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories></Link>
+    <ClCompile><WarningLevel>Level3</WarningLevel><Optimization>Disabled</Optimization><PrecompiledHeader>NotUsing</PrecompiledHeader><ExceptionHandling>false</ExceptionHandling><RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary><DebugInformationFormat>ProgramDatabase</DebugInformationFormat><PreprocessorDefinitions>_DEBUG;_XBOX;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(IntDir)shaders;$(XEDK)\include\xbox;$(XEDK)\include;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <Link><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>d3d9d.lib;xapilibd.lib;xboxkrnl.lib;xbdm.lib;%(AdditionalDependencies)</AdditionalDependencies><AdditionalLibraryDirectories>$(XEDK)\lib\xbox;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories></Link>
+    <PreBuildEvent><Command>if not exist "$(IntDir)shaders" mkdir "$(IntDir)shaders"
+"$(XEDK)\bin\win32\fxc.exe" /nologo /Tvs_3_0 /Emain /Vnbs_renderer_vs /Fh"$(IntDir)shaders\renderer_vs.h" "$(ProjectDir)src\render\renderer_vs.hlsl"
+if errorlevel 1 exit /b 1
+"$(XEDK)\bin\win32\fxc.exe" /nologo /Tps_3_0 /Emain /Vnbs_renderer_ps /Fh"$(IntDir)shaders\renderer_ps.h" "$(ProjectDir)src\render\renderer_ps.hlsl"
+if errorlevel 1 exit /b 1</Command></PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
-    <ClCompile><WarningLevel>Level3</WarningLevel><Optimization>MaxSpeed</Optimization><FunctionLevelLinking>true</FunctionLevelLinking><StringPooling>true</StringPooling><PrecompiledHeader>NotUsing</PrecompiledHeader><ExceptionHandling>false</ExceptionHandling><RuntimeLibrary>MultiThreaded</RuntimeLibrary><PreprocessorDefinitions>NDEBUG;_XBOX;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(XEDK)\include\xbox;$(XEDK)\include;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
-    <Link><GenerateDebugInformation>false</GenerateDebugInformation><AdditionalDependencies>d3d9.lib;d3dx9.lib;xapilib.lib;xboxkrnl.lib;xbdm.lib;%(AdditionalDependencies)</AdditionalDependencies><AdditionalLibraryDirectories>$(XEDK)\lib\xbox;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories></Link>
+    <ClCompile><WarningLevel>Level3</WarningLevel><Optimization>MaxSpeed</Optimization><FunctionLevelLinking>true</FunctionLevelLinking><StringPooling>true</StringPooling><PrecompiledHeader>NotUsing</PrecompiledHeader><ExceptionHandling>false</ExceptionHandling><RuntimeLibrary>MultiThreaded</RuntimeLibrary><PreprocessorDefinitions>NDEBUG;_XBOX;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(IntDir)shaders;$(XEDK)\include\xbox;$(XEDK)\include;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <Link><GenerateDebugInformation>false</GenerateDebugInformation><AdditionalDependencies>d3d9.lib;xapilib.lib;xboxkrnl.lib;xbdm.lib;%(AdditionalDependencies)</AdditionalDependencies><AdditionalLibraryDirectories>$(XEDK)\lib\xbox;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories></Link>
+    <PreBuildEvent><Command>if not exist "$(IntDir)shaders" mkdir "$(IntDir)shaders"
+"$(XEDK)\bin\win32\fxc.exe" /nologo /Tvs_3_0 /Emain /Vnbs_renderer_vs /Fh"$(IntDir)shaders\renderer_vs.h" "$(ProjectDir)src\render\renderer_vs.hlsl"
+if errorlevel 1 exit /b 1
+"$(XEDK)\bin\win32\fxc.exe" /nologo /Tps_3_0 /Emain /Vnbs_renderer_ps /Fh"$(IntDir)shaders\renderer_ps.h" "$(ProjectDir)src\render\renderer_ps.hlsl"
+if errorlevel 1 exit /b 1</Command></PreBuildEvent>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="src\main.cpp" /><ClCompile Include="src\game\PogoRider.cpp" /><ClCompile Include="src\game\SampleLevel.cpp" /><ClCompile Include="src\input\Controls.cpp" /><ClCompile Include="src\physics\Verlet.cpp" /><ClCompile Include="src\render\Renderer.cpp" /></ItemGroup>
-  <ItemGroup><ClInclude Include="src\game\PogoRider.h" /><ClInclude Include="src\game\SampleLevel.h" /><ClInclude Include="src\input\Controls.h" /><ClInclude Include="src\physics\Verlet.h" /><ClInclude Include="src\render\Renderer.h" /></ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp" /><ClCompile Include="src\game\PogoRider.cpp" /><ClCompile Include="src\game\SampleLevel.cpp" /><ClCompile Include="src\input\Controls.cpp" /><ClCompile Include="src\physics\Verlet.cpp" /><ClCompile Include="src\render\Renderer.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\game\PogoRider.h" /><ClInclude Include="src\game\SampleLevel.h" /><ClInclude Include="src\input\Controls.h" /><ClInclude Include="src\physics\Verlet.h" /><ClInclude Include="src\render\Renderer.h" />
+    <None Include="src\render\renderer_vs.hlsl" /><None Include="src\render\renderer_ps.hlsl" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" /><ImportGroup Label="ExtensionTargets" />
 </Project>
