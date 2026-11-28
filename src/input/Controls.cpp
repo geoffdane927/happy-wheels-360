@@ -27,8 +27,8 @@ void ControlEngine::Poll(GameControls& out) {
     out.armY=NormalizeStick(state.Gamepad.sThumbRY,XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
     out.pogo=(buttons & XINPUT_GAMEPAD_A)!=0;
     out.confirmPressed=havePrevious && (buttons & XINPUT_GAMEPAD_A) && !(oldButtons & XINPUT_GAMEPAD_A);
-    out.grabPressed=havePrevious && (buttons & XINPUT_GAMEPAD_RIGHT_TRIGGER) && !(oldButtons & XINPUT_GAMEPAD_RIGHT_TRIGGER);
-    out.releasePressed=havePrevious && (buttons & XINPUT_GAMEPAD_LEFT_TRIGGER) && !(oldButtons & XINPUT_GAMEPAD_LEFT_TRIGGER);
+    out.grabPressed=havePrevious && state.Gamepad.bRightTrigger>30 && previous.Gamepad.bRightTrigger<=30;
+    out.releasePressed=havePrevious && state.Gamepad.bLeftTrigger>30 && previous.Gamepad.bLeftTrigger<=30;
     out.pausePressed=havePrevious && (buttons & XINPUT_GAMEPAD_START) && !(oldButtons & XINPUT_GAMEPAD_START);
     out.resetPressed=havePrevious && (buttons & XINPUT_GAMEPAD_BACK) && !(oldButtons & XINPUT_GAMEPAD_BACK);
     out.menuUpPressed=havePrevious && (buttons & XINPUT_GAMEPAD_DPAD_UP) && !(oldButtons & XINPUT_GAMEPAD_DPAD_UP);
