@@ -193,6 +193,8 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
 
     VerletPoint& chest=world.points[base+CHEST];
     VerletPoint& head=world.points[base+HEAD];
+    VerletPoint& pogoTop=world.points[base+POGO_TOP];
+    VerletPoint& pogoBottom=world.points[base+POGO_BOTTOM];
     if (pogoAttached) {
         // Keep the pogo vertical and actively rotate the rider into an upright pose.
         MovePointWithoutVelocity(pogoBottom,Vec2(pogoTop.position.x,pogoBottom.position.y),ClampFloat(dt*12.0f,0.0f,0.35f));
@@ -278,19 +280,6 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
         elbow.previous=elbow.position;
         elbow.position.x+=(elbowTarget.x-elbow.position.x)*ClampFloat(dt*18.0f,0.0f,1.0f);
         elbow.position.y+=(elbowTarget.y-elbow.position.y)*ClampFloat(dt*18.0f,0.0f,1.0f);
-    }
-
-    // Arm extension gives a small counter-pull on the upper body while mounted.
-    if (pogoAttached && stickLength>0.05f) {
-        const float pull=stickLength*12.0f*dt;
-        chest.position.x-=sx*pull;
-        chest.previous.x-=sx*pull;
-        chest.position.y-=sy*pull;
-        chest.previous.y-=sy*pull;
-        head.position.x-=sx*pull*0.45f;
-        head.position.y-=sy*pull*0.45f;
-        head.previous.x-=sx*pull*0.45f;
-        head.previous.y-=sy*pull*0.45f;
     }
 
     if (pogoAttached && pogoConstraint>=0 && pogoConstraint<(int)world.constraints.size()) {
