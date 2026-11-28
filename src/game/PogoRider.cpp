@@ -54,6 +54,11 @@ void PogoRider::Reset(VerletWorld& world, float x, float y) {
 void PogoRider::DetachPoint(VerletWorld& world, int localPoint) {
     if (localPoint<0 || localPoint>=POINT_COUNT || base<0) return;
     detached[localPoint]=true;
+    if (surfaceGrabHand==localPoint) {
+        VerletPoint& grabbed=world.points[base+localPoint];
+        grabbed.pinned=false; grabbed.inverseMass=1.0f; grabbed.previous=grabbed.position;
+        surfaceGrabHand=-1;
+    }
     const int index=base+localPoint;
     for (size_t i=0;i<world.constraints.size();++i)
         if (world.constraints[i].a==index || world.constraints[i].b==index)
@@ -80,7 +85,11 @@ void PogoRider::ApplyBlast(VerletWorld& world, const Vec2& center, float radius)
     }
     if (fatal) {
         alive=false;
-        surfaceGrabHand=-1;
+        if (surfaceGrabHand>=0) {
+            VerletPoint& grabbed=world.points[base+surfaceGrabHand];
+            grabbed.pinned=false; grabbed.inverseMass=1.0f; grabbed.previous=grabbed.position;
+            surfaceGrabHand=-1;
+        }
         for (size_t c=0;c<world.constraints.size();++c) {
             const int a=world.constraints[c].a, b=world.constraints[c].b;
             if ((a>=base && a<base+POINT_COUNT) || (b>=base && b<base+POINT_COUNT))
