@@ -1,9 +1,11 @@
 #include "SampleLevel.h"
+#include <math.h>
 
 void SampleLevel::Load() {
     objects.clear();
     checkpointReached=false;
     finishReached=false;
+    harpoonHit=false;
     // The course deliberately puts one of every object in a compact test lane.
     objects.push_back(TestObject(TEST_HARPOON,590.0f,330.0f,18.0f));
     objects.push_back(TestObject(TEST_BOTTLE,270.0f,405.0f,12.0f));
@@ -14,6 +16,7 @@ void SampleLevel::Load() {
 
 void SampleLevel::Update(const Vec2& riderPosition, float dt) {
     if (dt<=0.0f) return;
+    harpoonHit=false;
     for (size_t i=0;i<objects.size();++i) {
         TestObject& o=objects[i];
         if (!o.active) continue;
@@ -29,7 +32,8 @@ void SampleLevel::Update(const Vec2& riderPosition, float dt) {
                 if (o.position.x<8.0f) o.active=false;
                 if (o.position.x<riderPosition.x+24.0f && o.position.x>riderPosition.x-24.0f &&
                     o.position.y>riderPosition.y-85.0f && o.position.y<riderPosition.y+85.0f) {
-                    o.active=false; // A soft knockback test, not a damage effect.
+                    o.active=false;
+                    harpoonHit=true; // The player receives a brief physics shove, with no injury visuals.
                 }
             }
         } else if (o.type==TEST_BOTTLE) {
