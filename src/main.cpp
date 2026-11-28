@@ -149,7 +149,9 @@ int main() {
                     stepInput.releasePressed=pendingRelease;
                     pendingGrab=false;
                     pendingRelease=false;
-                    rider.Update(world,stepInput,FIXED_DT);
+                    GameControls riderInput=stepInput;
+                    riderInput.releasePressed=stepInput.releasePressed && level.heldObject<0;
+                    rider.Update(world,riderInput,FIXED_DT);
                     world.Step(FIXED_DT);
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
                     const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
