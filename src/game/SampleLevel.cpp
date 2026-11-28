@@ -93,17 +93,6 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
             o.velocity=Vec2(0,0);
             continue;
         }
-        if (o.type==TEST_SPIKES || o.type==TEST_BOOSTER || o.type==TEST_JUMP_PAD) {
-            const float top=o.position.y-8.0f+o.topOffset, width=o.radius+8.0f;
-            D3DCOLOR baseColor=o.type==TEST_SPIKES?D3DCOLOR_XRGB(95,100,112):o.type==TEST_BOOSTER?D3DCOLOR_XRGB(55,125,205):D3DCOLOR_XRGB(55,175,115);
-            D3DCOLOR topColor=o.type==TEST_SPIKES?D3DCOLOR_XRGB(220,105,85):o.type==TEST_BOOSTER?D3DCOLOR_XRGB(100,195,255):D3DCOLOR_XRGB(135,245,165);
-            r.Rect(o.position.x-width,o.position.y-4.0f,width*2.0f,18.0f,baseColor);
-            r.Rect(o.position.x-width+3.0f,top-5.0f,width*2.0f-6.0f,7.0f,topColor);
-            if (o.type==TEST_SPIKES) {
-                for (int k=-2;k<=2;++k) { const float x=o.position.x+(float)k*9.0f; r.Line(Vec2(x-4.0f,top-5.0f),Vec2(x,top-15.0f),D3DCOLOR_XRGB(245,225,205),3.0f); r.Line(Vec2(x,top-15.0f),Vec2(x+4.0f,top-5.0f),D3DCOLOR_XRGB(245,225,205),3.0f); }
-            } else {
-                for (int k=-1;k<=1;++k) r.Line(Vec2(o.position.x+k*12.0f,top-3.0f),Vec2(o.position.x+k*12.0f,top-12.0f),topColor,3.0f);
-            }
         } else if (o.type==TEST_HARPOON) {
             if (!o.fired && riderPosition.x>o.position.x-180.0f &&
                 riderPosition.x<o.position.x && riderPosition.y>o.position.y-100.0f &&
@@ -164,7 +153,18 @@ void SampleLevel::Draw(Renderer& r) {
     for (size_t i=0;i<objects.size();++i) {
         const TestObject& o=objects[i];
         if (!o.active) continue;
-        if (o.type==TEST_HARPOON) {
+        if (o.type==TEST_SPIKES || o.type==TEST_BOOSTER || o.type==TEST_JUMP_PAD) {
+            const float top=o.position.y-8.0f+o.topOffset, width=o.radius+8.0f;
+            D3DCOLOR baseColor=o.type==TEST_SPIKES?D3DCOLOR_XRGB(95,100,112):o.type==TEST_BOOSTER?D3DCOLOR_XRGB(55,125,205):D3DCOLOR_XRGB(55,175,115);
+            D3DCOLOR topColor=o.type==TEST_SPIKES?D3DCOLOR_XRGB(220,105,85):o.type==TEST_BOOSTER?D3DCOLOR_XRGB(100,195,255):D3DCOLOR_XRGB(135,245,165);
+            r.Rect(o.position.x-width,o.position.y-4.0f,width*2.0f,18.0f,baseColor);
+            r.Rect(o.position.x-width+3.0f,top-5.0f,width*2.0f-6.0f,7.0f,topColor);
+            if (o.type==TEST_SPIKES) {
+                for (int k=-2;k<=2;++k) { const float x=o.position.x+(float)k*9.0f; r.Line(Vec2(x-4.0f,top-5.0f),Vec2(x,top-15.0f),D3DCOLOR_XRGB(245,225,205),3.0f); r.Line(Vec2(x,top-15.0f),Vec2(x+4.0f,top-5.0f),D3DCOLOR_XRGB(245,225,205),3.0f); }
+            } else {
+                for (int k=-1;k<=1;++k) r.Line(Vec2(o.position.x+k*12.0f,top-3.0f),Vec2(o.position.x+k*12.0f,top-12.0f),topColor,3.0f);
+            }
+ else if (o.type==TEST_HARPOON) {
             r.Rect(o.position.x-24.0f,o.position.y-5.0f,30.0f,10.0f,D3DCOLOR_XRGB(105,115,125));
             r.Line(Vec2(o.position.x-3.0f,o.position.y),Vec2(o.position.x+23.0f,o.position.y),D3DCOLOR_XRGB(225,225,235),3.0f);
             r.Line(Vec2(o.position.x+23.0f,o.position.y),Vec2(o.position.x+14.0f,o.position.y-6.0f),D3DCOLOR_XRGB(245,205,95),2.0f);
