@@ -58,6 +58,7 @@ void Renderer::DrawLine(const Vec2& a, const Vec2& b, D3DCOLOR color) {
 }
 
 void Renderer::Line(const Vec2& a, const Vec2& b, D3DCOLOR color, float width) {
+    if (!device) return;
     if (width<=1.0f) { DrawLine(a,b,color); return; }
     const float dx=b.x-a.x, dy=b.y-a.y;
     const float len=sqrtf(dx*dx+dy*dy);
@@ -82,7 +83,45 @@ void Renderer::Circle(const Vec2& c, float radius, D3DCOLOR color) {
 }
 
 void Renderer::Rect(float x,float y,float w,float h,D3DCOLOR color) {
+    if (!device) return;
     Vertex v[4]={{x,y,0,1,color},{x+w,y,0,1,color},{x,y+h,0,1,color},{x+w,y+h,0,1,color}};
     device->SetFVF(D3DFVF_XYZRHW|D3DFVF_DIFFUSE);
     device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,v,sizeof(Vertex));
+}
+
+static void Glyph(char ch, unsigned char out[5]) {
+    static const unsigned char blank[5]={0,0,0,0,0};
+    static const unsigned char letters[36][5]={
+      {14,17,17,31,17},{30,17,30,17,30},{14,17,16,17,14},{30,17,17,17,30},
+      {31,16,30,16,31},{31,16,30,16,16},{14,17,23,17,15},{17,17,31,17,17},
+      {14,4,4,4,14},{7,2,2,18,12},{17,18,28,18,17},{16,16,16,16,31},
+      {17,27,21,17,17},{17,25,21,19,17},{14,17,17,17,14},{30,17,30,16,16},
+      {14,17,21,18,13},{30,17,30,18,17},{15,16,14,1,30},{31,4,4,4,4},
+      {17,17,17,17,14},{17,17,17,10,4},{17,17,21,27,17},{17,10,4,10,17},
+      {17,10,4,4,4},{31,2,4,8,31},
+      {14,17,19,21,14},{4,12,4,4,14},{14,17,2,8,31},{30,1,6,1,30},
+      {2,6,10,31,2},{31,16,30,1,30},{14,16,30,17,14},
+      {31,1,2,4,4},{14,17,14,17,14},{14,17,15,1,14}
+    };
+    int index=-1;
+    if (ch>='A' && ch<='Z') index=ch-'A';
+    else if (ch>='0' && ch<='9') index=26+ch-'0';
+    if (index<0) { for(int i=0;i<5;++i) out[i]=blank[i]; return; }
+    for(int i=0;i<5;++i) out[i]=letters[index][i];
+}
+
+void Renderer::Text(float x,float y,const char* value,D3DCOLOR color,float scale) {
+    if (!value) return;
+    float cursor=x;
+    while (*value) {
+        char ch=*value++;
+        if (ch>='a' && ch<='z') ch=(char)(ch-'a'+'A');
+        if (ch==' ') { cursor+=6.0f*scale; continue; }
+        unsigned char rows[5]; Glyph(ch,rows);
+        for(int row=0;row<5;++row)
+            for(int col=0;col<5;++col)
+                if (rows[row] & (1<<(4-col)))
+                    Rect(cursor+col*scale,y+row*scale,scale,scale,color);
+        cursor+=6.0f*scale;
+    }
 }
