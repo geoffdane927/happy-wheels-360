@@ -8,16 +8,17 @@ static float Distance(const Vec2& a, const Vec2& b) {
 
 VerletWorld::VerletWorld()
     : gravity(0.0f, 980.0f), damping(0.995f), groundY(430.0f),
-      leftWall(12.0f), rightWall(788.0f), solverIterations(8) {}
+      leftWall(12.0f), rightWall(788.0f), solverIterations(10) {}
 
 int VerletWorld::AddPoint(const Vec2& p, float mass) {
     points.push_back(VerletPoint(p,mass));
     return (int)points.size()-1;
 }
 
-void VerletWorld::AddConstraint(int a, int b, float stiffness) {
-    if (a < 0 || b < 0 || a >= (int)points.size() || b >= (int)points.size() || a == b) return;
+int VerletWorld::AddConstraint(int a, int b, float stiffness) {
+    if (a < 0 || b < 0 || a >= (int)points.size() || b >= (int)points.size() || a == b) return -1;
     constraints.push_back(DistanceConstraint(a,b,Distance(points[a].position,points[b].position),stiffness));
+    return (int)constraints.size()-1;
 }
 
 void VerletWorld::Step(float dt) {
@@ -61,7 +62,6 @@ void VerletWorld::CollidePoint(VerletPoint& p) {
     const float radius=3.0f;
     if (p.position.y > groundY-radius) {
         p.position.y=groundY-radius;
-        // Keep a small amount of tangential motion; vertical impact is dissipated.
         p.previous.y=p.position.y;
         p.previous.x=p.position.x-(p.position.x-p.previous.x)*0.92f;
     }
