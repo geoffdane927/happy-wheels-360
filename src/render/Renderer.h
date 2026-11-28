@@ -13,6 +13,7 @@ public:
     void Line(const Vec2& a, const Vec2& b, D3DCOLOR color, float width=2.0f);
     void Circle(const Vec2& center, float radius, D3DCOLOR color);
     void Rect(float x, float y, float w, float h, D3DCOLOR color);
+    void Text(float x, float y, const char* value, D3DCOLOR color, float scale=2.0f);
     D3DDevice* Device() const { return device; }
 private:
     D3DDevice* device;
