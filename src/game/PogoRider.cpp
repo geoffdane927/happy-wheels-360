@@ -17,7 +17,7 @@ static void MovePointWithoutVelocity(VerletPoint& p, const Vec2& target, float a
 }
 
 PogoRider::PogoRider()
-    : base(-1), pogoConstraint(-1), surfaceGrabHand(-1), surfaceGrabConstraint(-1), surfaceGrabAnchor(0,0),
+    : base(-1), pogoConstraint(-1), surfaceGrabHand(-1), surfaceGrabHand2(-1), surfaceGrabConstraint(-1), surfaceGrabConstraint2(-1), surfaceGrabAnchor(0,0),
       pogoWasPressed(false), pogoAttached(true), alive(true) {
     for (int i=0;i<POINT_COUNT;++i) detached[i]=false;
     for (int i=0;i<13;++i) links[i]=-1;
@@ -55,7 +55,9 @@ void PogoRider::Reset(VerletWorld& world, float x, float y) {
     pogoAttached=true;
     alive=true;
     surfaceGrabHand=-1;
+    surfaceGrabHand2=-1;
     surfaceGrabConstraint=-1;
+    surfaceGrabConstraint2=-1;
     for (int i=0;i<POINT_COUNT;++i) detached[i]=false;
 
     // Lock both hands to the handlebar and both feet to the pegs while mounted.
@@ -70,13 +72,13 @@ void PogoRider::Reset(VerletWorld& world, float x, float y) {
 void PogoRider::DetachPoint(VerletWorld& world, int localPoint) {
     if (localPoint<0 || localPoint>=POINT_COUNT || base<0) return;
     detached[localPoint]=true;
-    if (surfaceGrabHand==localPoint) {
+    if (surfaceGrabHand==localPoint || surfaceGrabHand2==localPoint) {
         VerletPoint& grabbed=world.points[base+localPoint];
         grabbed.pinned=false; grabbed.inverseMass=1.0f; grabbed.previous=grabbed.position;
-        if (surfaceGrabConstraint>=0 && surfaceGrabConstraint<(int)world.constraints.size())
-            world.constraints[surfaceGrabConstraint].stiffness=0.0f;
-        surfaceGrabHand=-1;
-        surfaceGrabConstraint=-1;
+        const int constraint=(surfaceGrabHand==localPoint)?surfaceGrabConstraint:surfaceGrabConstraint2;
+        if (constraint>=0 && constraint<(int)world.constraints.size()) world.constraints[constraint].stiffness=0.0f;
+        if (surfaceGrabHand==localPoint) { surfaceGrabHand=-1; surfaceGrabConstraint=-1; }
+        else { surfaceGrabHand2=-1; surfaceGrabConstraint2=-1; }
     }
     if (localPoint==LEFT_HAND || localPoint==RIGHT_HAND || localPoint==LEFT_FOOT || localPoint==RIGHT_FOOT) {
         VerletPoint& limb=world.points[base+localPoint];
@@ -111,8 +113,8 @@ void PogoRider::ApplyBlast(VerletWorld& world, const Vec2& center, float radius)
         if (surfaceGrabHand>=0) {
             VerletPoint& grabbed=world.points[base+surfaceGrabHand];
             grabbed.pinned=false; grabbed.inverseMass=1.0f; grabbed.previous=grabbed.position;
-            surfaceGrabHand=-1;
-            surfaceGrabConstraint=-1;
+            surfaceGrabHand=-1; surfaceGrabHand2=-1;
+            surfaceGrabConstraint=-1; surfaceGrabConstraint2=-1;
         }
         for (int p=0;p<POINT_COUNT;++p) {
             VerletPoint& part=world.points[base+p];
@@ -130,14 +132,14 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
     if (base<0 || dt<=0.0f || !alive) return;
 
     // In ragdoll mode, RT latches the nearest hand to the floor or a side wall.
-    if (!pogoAttached && controls.grabPressed && surfaceGrabHand<0) {
+    if (!pogoAttached && controls.grabPressed && surfaceGrabHand2<0) {
         float best=38.0f;
         int bestHand=-1;
         Vec2 bestAnchor;
         const int hands[2]={LEFT_HAND,RIGHT_HAND};
         for (int h=0;h<2;++h) {
             const int local=hands[h];
-            if (detached[local]) continue;
+            if (detached[local] || local==surfaceGrabHand || local==surfaceGrabHand2) continue;
             const Vec2 p=world.points[base+local].position;
             const float floorY=world.groundY-3.0f;
             const float floorD=Length2D(0.0f,floorY-p.y);
@@ -156,28 +158,31 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
             }
         }
         if (bestHand>=0) {
-            surfaceGrabHand=bestHand;
             surfaceGrabAnchor=bestAnchor;
             VerletPoint& hand=world.points[base+bestHand];
             hand.position=bestAnchor;
             hand.previous=bestAnchor;
             hand.pinned=true;
             hand.inverseMass=0.0f;
-            surfaceGrabConstraint=world.AddConstraint(base+CHEST,base+bestHand,0.82f);
+            const int tether=world.AddConstraint(base+CHEST,base+bestHand,0.82f);
+            if (surfaceGrabHand<0) { surfaceGrabHand=bestHand; surfaceGrabConstraint=tether; }
+            else { surfaceGrabHand2=bestHand; surfaceGrabConstraint2=tether; }
         }
     }
 
     // LT releases a surface grip first; otherwise it releases the pogo.
     if (controls.releasePressed) {
-        if (surfaceGrabHand>=0) {
-            VerletPoint& hand=world.points[base+surfaceGrabHand];
-            hand.pinned=false;
-            hand.inverseMass=1.0f;
-            hand.previous=hand.position;
-            if (surfaceGrabConstraint>=0 && surfaceGrabConstraint<(int)world.constraints.size())
-                world.constraints[surfaceGrabConstraint].stiffness=0.0f;
-            surfaceGrabHand=-1;
-            surfaceGrabConstraint=-1;
+        if (surfaceGrabHand>=0 || surfaceGrabHand2>=0) {
+            const int grabbedHands[2]={surfaceGrabHand,surfaceGrabHand2};
+            const int tethers[2]={surfaceGrabConstraint,surfaceGrabConstraint2};
+            for (int i=0;i<2;++i) if (grabbedHands[i]>=0) {
+                VerletPoint& hand=world.points[base+grabbedHands[i]];
+                hand.pinned=false; hand.inverseMass=1.0f; hand.previous=hand.position;
+                if (tethers[i]>=0 && tethers[i]<(int)world.constraints.size())
+                    world.constraints[tethers[i]].stiffness=0.0f;
+            }
+            surfaceGrabHand=-1; surfaceGrabHand2=-1;
+            surfaceGrabConstraint=-1; surfaceGrabConstraint2=-1;
         } else if (pogoAttached) {
             pogoAttached=false;
             for (int i=9;i<=12;++i)
@@ -227,7 +232,7 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
         world.points[base+HIP].position.x+=lean*0.55f;
         world.points[base+HIP].previous.x+=lean*0.55f;
         head.position.x+=lean*1.2f; head.previous.x+=lean*1.2f;
-    } else if (surfaceGrabHand>=0) {
+    } else if (surfaceGrabHand>=0 || surfaceGrabHand2>=0) {
         // Lean now drives the torso around the planted hand for floor crawling.
         const float crawl=controls.lean*115.0f*dt;
         chest.position.x+=crawl; chest.previous.x+=crawl;
@@ -246,7 +251,7 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
         const int elbowLocal=side==0?LEFT_ELBOW:RIGHT_ELBOW;
         if (detached[local]) continue;
         VerletPoint& hand=world.points[base+local];
-        const bool planted=(surfaceGrabHand==local);
+        const bool planted=(surfaceGrabHand==local || surfaceGrabHand2==local);
         const float shoulderOffset=side==0?-10.0f:10.0f;
         float dx=sx, dy=sy;
         if (stickLength<0.08f) { dx=side==0?-0.55f:0.55f; dy=0.83f; }
