@@ -1,27 +1,10 @@
 #pragma once
 #include <xtl.h>
 
-// The Xbox 360 XDK exposes the XInput ABI through the system libraries, but
-// some XDK installations do not ship a standalone xinput.h in the include path.
-// Keep the small subset used by this game local so the project does not depend
-// on the desktop Windows XInput SDK.
-#ifndef HAPPY_WHEELS_XINPUT_TYPES
-#define HAPPY_WHEELS_XINPUT_TYPES
-typedef struct _HW_XINPUT_GAMEPAD {
-    WORD wButtons;
-    BYTE bLeftTrigger;
-    BYTE bRightTrigger;
-    SHORT sThumbLX;
-    SHORT sThumbLY;
-    SHORT sThumbRX;
-    SHORT sThumbRY;
-} HW_XINPUT_GAMEPAD;
-
-typedef struct _HW_XINPUT_STATE {
-    DWORD dwPacketNumber;
-    HW_XINPUT_GAMEPAD Gamepad;
-} HW_XINPUT_STATE;
-#endif
+// xtl.h already declares the Xbox 360 XInput API and its native state type.
+// Alias that SDK type instead of redeclaring XInputGetState with a conflicting
+// C-linkage signature.
+typedef XINPUT_STATE HW_XINPUT_STATE;
 
 #ifndef XINPUT_GAMEPAD_DPAD_UP
 #define XINPUT_GAMEPAD_DPAD_UP       0x0001
@@ -40,7 +23,6 @@ typedef struct _HW_XINPUT_STATE {
 #define ERROR_SUCCESS 0L
 #endif
 
-extern "C" DWORD WINAPI XInputGetState(DWORD dwUserIndex, HW_XINPUT_STATE* pState);
 
 struct GameControls {
     float lean;
