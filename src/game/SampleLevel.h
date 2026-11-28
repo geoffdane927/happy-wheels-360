@@ -34,6 +34,7 @@ public:
     bool explosionThisFrame;
     Vec2 explosionPosition;
     float explosionRadius;
+    float explosionTimer;
     int heldObject;
     bool holdingRightHand;
     void Load();
