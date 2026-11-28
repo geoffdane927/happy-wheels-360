@@ -22,21 +22,18 @@ void ControlEngine::Poll(GameControls& out) {
     }
     const WORD buttons=state.Gamepad.wButtons;
     const WORD oldButtons=previous.Gamepad.wButtons;
-    out.moveX=NormalizeStick(state.Gamepad.sThumbLX,XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-    out.lean=NormalizeStick(state.Gamepad.sThumbRX,XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
+    out.lean=NormalizeStick(state.Gamepad.sThumbLX,XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
     out.armX=NormalizeStick(state.Gamepad.sThumbRX,XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
     out.armY=NormalizeStick(state.Gamepad.sThumbRY,XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-    if (buttons & XINPUT_GAMEPAD_DPAD_LEFT) out.moveX=-1.0f;
-    if (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) out.moveX=1.0f;
     out.pogo=(buttons & XINPUT_GAMEPAD_A)!=0;
     out.confirmPressed=havePrevious && (buttons & XINPUT_GAMEPAD_A) && !(oldButtons & XINPUT_GAMEPAD_A);
-    out.grabPressed=havePrevious && (buttons & XINPUT_GAMEPAD_X) && !(oldButtons & XINPUT_GAMEPAD_X);
-    out.pogoDropPressed=havePrevious && (buttons & XINPUT_GAMEPAD_B) && !(oldButtons & XINPUT_GAMEPAD_B);
-    out.backPressed=havePrevious && (buttons & XINPUT_GAMEPAD_Y) && !(oldButtons & XINPUT_GAMEPAD_Y);
+    out.grabPressed=havePrevious && (buttons & XINPUT_GAMEPAD_RIGHT_TRIGGER) && !(oldButtons & XINPUT_GAMEPAD_RIGHT_TRIGGER);
+    out.releasePressed=havePrevious && (buttons & XINPUT_GAMEPAD_LEFT_TRIGGER) && !(oldButtons & XINPUT_GAMEPAD_LEFT_TRIGGER);
     out.pausePressed=havePrevious && (buttons & XINPUT_GAMEPAD_START) && !(oldButtons & XINPUT_GAMEPAD_START);
     out.resetPressed=havePrevious && (buttons & XINPUT_GAMEPAD_BACK) && !(oldButtons & XINPUT_GAMEPAD_BACK);
     out.menuUpPressed=havePrevious && (buttons & XINPUT_GAMEPAD_DPAD_UP) && !(oldButtons & XINPUT_GAMEPAD_DPAD_UP);
     out.menuDownPressed=havePrevious && (buttons & XINPUT_GAMEPAD_DPAD_DOWN) && !(oldButtons & XINPUT_GAMEPAD_DPAD_DOWN);
+    out.backPressed=havePrevious && (buttons & XINPUT_GAMEPAD_B) && !(oldButtons & XINPUT_GAMEPAD_B);
     previous=state;
     havePrevious=true;
 }
