@@ -3,7 +3,6 @@
 #include <xinput.h>
 
 struct GameControls {
-    float moveX;
     float lean;
     float armX;
     float armY;
@@ -15,10 +14,10 @@ struct GameControls {
     bool menuUpPressed;
     bool menuDownPressed;
     bool grabPressed;
-    bool pogoDropPressed;
-    GameControls() : moveX(0), lean(0), armX(0), armY(0), pogo(false), pausePressed(false),
+    bool releasePressed;
+    GameControls() : lean(0), armX(0), armY(0), pogo(false), pausePressed(false),
         resetPressed(false), confirmPressed(false), backPressed(false), menuUpPressed(false),
-        menuDownPressed(false), grabPressed(false), pogoDropPressed(false) {}
+        menuDownPressed(false), grabPressed(false), releasePressed(false) {}
 };
 
 class ControlEngine {
