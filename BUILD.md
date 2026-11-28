@@ -26,7 +26,7 @@ Do not substitute desktop DirectX headers or desktop XInput libraries. Ensure th
 - Fixed 1/60-second Verlet simulation and procedural Direct3D renderer.
 - A compresses/releases the pogo spring; B releases the pogo stick.
 - While detached, right stick aims the arms in two dimensions; X toggles grabbing/releasing nearby bottles and basketballs.
-- Harpoon and mine hazards apply physics impulses. Mine blasts detach limbs on nonfatal hits; head/neck/chest/pelvis hits are fatal and display Rider Down.
+- Harpoon and mine hazards apply physics impulses. The ground mine is tuned as a nonfatal leg-detachment test; the elevated mine targets the torso and is fatal. Head/neck/chest/pelvis hits are fatal and display Rider Down.
 - All effects are bloodless: no blood textures, particles, or decals are used.
 - Sample course includes a basketball, bottle, second mannequin, harpoon, trigger/checkpoint, and mine.
 - Start pauses, Xbox Back restarts, Y returns to the title menu.
