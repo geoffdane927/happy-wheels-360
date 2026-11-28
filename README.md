@@ -24,4 +24,4 @@ A native Xbox 360 ragdoll-physics platformer prototype inspired by Happy Wheels,
 
 ## Build and status
 
-Add all C++ source files under src to a native Xbox 360 XDK C++ application project. See BUILD.md. The code has not yet been compiled or run on Xbox 360; the first XDK build remains an integration test.
+Open `HappyWheels360.sln` in Visual Studio 2010 with the Xbox 360 XDK platform integration installed. See BUILD.md for prerequisites and build notes. The code has not yet been compiled or run on Xbox 360; the first XDK build remains an integration test.
