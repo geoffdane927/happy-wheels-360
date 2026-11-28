@@ -1,25 +1,30 @@
 # Happy Wheels 360
 
-A native Xbox 360 2D physics-platformer prototype inspired by the ragdoll obstacle-course feel of Happy Wheels, with non-graphic, cartoon-style impacts.
+A native Xbox 360 2D physics-platformer prototype inspired by Happy Wheels, with cartoon-style impacts and no graphic injury effects.
 
-## Initial implementation
+## Current prototype
 
-- Verlet point-mass integration with fixed-step simulation, damping, gravity, constraints, and collision hooks.
-- A lightweight Direct3D 9-style 2D renderer for Xbox 360 (colored primitives and line segments; no external assets required).
-- A pogo-stick rider built from constrained Verlet particles and rendered as a simple stick-figure character.
-- Xbox 360 controller input for movement, pogo compression/extension, restart, and pause.
+- Verlet point-mass physics with fixed-step integration, gravity, damping, and distance constraints.
+- Procedural Direct3D primitive renderer plus a compact 5x5 bitmap font.
+- Pogo-stick rider with spring compression, rebound, movement, and leaning.
+- Title menu, controls screen, pause menu, restart, and return-to-menu flow.
+- Sample course containing a wall-mounted harpoon launcher with moving projectile and soft knockback, a breakable bottle, a bouncing basketball, a second mannequin-style character, a trigger/checkpoint and finish zone, platforms, and a ramp.
 
-## Target
+## Controls
 
-Native Xbox 360 XDK C++ project. The platform layer uses the Xbox 360 XDK Direct3D device and XInput interfaces. This is an engine/gameplay scaffold, not yet a complete level editor or full Happy Wheels clone.
-
-## Controls (initial)
-
-- Left stick / D-pad: lean and move the rider.
+- Left stick / D-pad left-right: move.
+- Right stick: lean.
 - A: compress/release the pogo spring.
-- Start: pause.
-- Back: reset the rider.
+- Start: pause / resume.
+- Xbox Back: restart the course.
+- B: return to the title menu (or leave the controls page).
 
-## Build status
+Menu navigation uses D-pad up/down and A to select.
 
-The repository is being scaffolded from an empty initial commit. Build with the Xbox 360 XDK toolchain; desktop compilation is not the target for this first pass.
+## Build
+
+Add all C++ source files under src to a native Xbox 360 XDK C++ application project. See BUILD.md for the source list and toolchain notes.
+
+## Status
+
+This is still an early gameplay scaffold. The source has **not yet been compiled or run on an Xbox 360**; treat the first XDK build as an integration test. Object interactions and the sample course are deliberately lightweight and will need further tuning after hardware testing.
