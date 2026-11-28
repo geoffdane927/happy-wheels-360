@@ -72,7 +72,7 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
         for (size_t j=0;j<objects.size();++j) {
             TestObject& item=objects[j];
             if (!item.active || (int)j==heldObject || (item.type!=TEST_BOTTLE && item.type!=TEST_BASKETBALL)) continue;
-            if (fabsf(item.position.x-pad.position.x)<halfWidth-item.radius*0.15f && fabsf((item.position.y+item.radius)-topY)<item.radius+8.0f) {
+            if (pad.timer<=0.0f && fabsf(item.position.x-pad.position.x)<halfWidth-item.radius*0.15f && fabsf((item.position.y+item.radius)-topY)<item.radius+8.0f) {
                 item.velocity.y=-(pad.type==TEST_BOOSTER?650.0f:pad.type==TEST_JUMP_PAD?500.0f:390.0f);
                 item.velocity.x+=(item.position.x<pad.position.x?-1.0f:1.0f)*35.0f;
                 objectOnPad=true;
