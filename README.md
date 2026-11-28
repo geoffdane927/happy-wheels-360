@@ -8,7 +8,7 @@ A native Xbox 360 2D physics-platformer prototype inspired by Happy Wheels. The 
 - Pogo-stick rider with spring compression/rebound and a B-button pogo release.
 - Detached-pogo mode: right stick aims both arms in two dimensions; X grabs or releases nearby bottles and basketballs.
 - Ragdoll damage: blasts can detach arms or legs; hits to the head, neck, chest, or pelvis are fatal. Fatal hits show a simple Rider Down overlay. No blood is rendered.
-- Sample course includes a harpoon launcher, breakable bottle, bouncing/grabbable basketball, mannequin character, checkpoint/finish trigger, and proximity mine with a stylized expanding-ring explosion.
+- Sample course includes a harpoon launcher, breakable bottle, bouncing/grabbable basketball, mannequin character, checkpoint/finish trigger, and two proximity mines: a ground mine designed to detach legs without killing the rider, and an elevated mine designed for fatal torso hits; explosions are stylized expanding rings.
 - Title menu, controls page, pause menu, restart, and return-to-menu flow.
 
 ## Controls
