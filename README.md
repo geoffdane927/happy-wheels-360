@@ -6,9 +6,9 @@ A native Xbox 360 ragdoll-physics platformer prototype inspired by Happy Wheels,
 
 - Fixed-step Verlet physics and procedural Direct3D renderer.
 - Pogo rider with compressible spring, no walking, left-stick lean, and A-to-compress/release-to-launch controls.
-- RT grabs nearby props. In ragdoll mode, RT can also latch a nearby hand to the floor or either side wall; LT releases the hand.
-- Right-stick radial distance controls arm reach: centered is tucked in, pushed outward is extended. Arms use two-bone IK-style elbows with damped, speed-limited hand movement.
-- While mounted on the pogo, arm extension and direction apply a small upper-body counter-pull to help lean toward/away from the pogo.
+- RT grabs nearby props. In ragdoll mode, RT can also latch a nearby hand to the floor or either side wall; LT releases that hand.
+- Right-stick direction aims both arms. Distance from stick center controls arm reach: center tucks the hands inward, edge extends them. Arms use two-bone IK-style elbow positioning with damped, speed-limited hand motion.
+- In pogo mode, arm extension and direction create a small upper-body counter-pull, allowing the rider to lean toward or away from the pogo.
 - Detachable limbs, fatal torso/head impacts, stylized mines, bottle, basketball, harpoon, checkpoint and finish.
 - Start pauses; pause menu includes Resume, Controls, Leave Level. Back restarts the level.
 
@@ -16,9 +16,9 @@ A native Xbox 360 ragdoll-physics platformer prototype inspired by Happy Wheels,
 
 - Left stick: lean while on the pogo.
 - Hold A: compress spring; release A: launch.
-- LT: release a grabbed object, surface grip, or pogo (in that priority order).
-- RT: grab a prop, or grab floor/wall with a hand in ragdoll mode.
-- Right stick: direction aims arms; distance from center controls how far they extend.
+- LT: release a held object, a surface grip, or the pogo (in that order).
+- RT: grab a nearby prop, or grab the floor/wall with a hand in ragdoll mode.
+- Right stick: direction aims arms; distance from center controls extension.
 - Start: pause. Back: restart.
 
 ## Build and status
