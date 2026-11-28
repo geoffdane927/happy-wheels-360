@@ -7,8 +7,11 @@ static float ClampFloat(float v, float lo, float hi) {
     return v;
 }
 
+static float Length2D(float x,float y) { return sqrtf(x*x+y*y); }
+
 PogoRider::PogoRider()
-    : base(-1), pogoConstraint(-1), pogoWasPressed(false), pogoAttached(true), alive(true) {
+    : base(-1), pogoConstraint(-1), surfaceGrabHand(-1), surfaceGrabAnchor(0,0),
+      pogoWasPressed(false), pogoAttached(true), alive(true) {
     for (int i=0;i<POINT_COUNT;++i) detached[i]=false;
     for (int i=0;i<13;++i) links[i]=-1;
 }
@@ -25,10 +28,11 @@ void PogoRider::Reset(VerletWorld& world, float x, float y) {
     world.AddPoint(Vec2(x+7,y+112));
     world.AddPoint(Vec2(x,y+88));
     world.AddPoint(Vec2(x,y+154));
+    world.AddPoint(Vec2(x-13,y+47));
+    world.AddPoint(Vec2(x+13,y+47));
     links[0]=world.AddConstraint(base+HEAD,base+NECK,1.0f);
     links[1]=world.AddConstraint(base+NECK,base+CHEST,1.0f);
     links[2]=world.AddConstraint(base+CHEST,base+HIP,1.0f);
-    // Arms are free ragdoll limbs, steered by bounded, damped motor forces.
     links[3]=world.AddConstraint(base+CHEST,base+LEFT_HAND,0.0f);
     links[4]=world.AddConstraint(base+CHEST,base+RIGHT_HAND,0.0f);
     links[5]=world.AddConstraint(base+HIP,base+LEFT_FOOT,0.9f);
@@ -43,6 +47,7 @@ void PogoRider::Reset(VerletWorld& world, float x, float y) {
     pogoWasPressed=false;
     pogoAttached=true;
     alive=true;
+    surfaceGrabHand=-1;
     for (int i=0;i<POINT_COUNT;++i) detached[i]=false;
 }
 
@@ -75,6 +80,7 @@ void PogoRider::ApplyBlast(VerletWorld& world, const Vec2& center, float radius)
     }
     if (fatal) {
         alive=false;
+        surfaceGrabHand=-1;
         for (size_t c=0;c<world.constraints.size();++c) {
             const int a=world.constraints[c].a, b=world.constraints[c].b;
             if ((a>=base && a<base+POINT_COUNT) || (b>=base && b<base+POINT_COUNT))
@@ -86,26 +92,82 @@ void PogoRider::ApplyBlast(VerletWorld& world, const Vec2& center, float radius)
 void PogoRider::Update(VerletWorld& world, const GameControls& controls, float dt) {
     if (base<0 || dt<=0.0f || !alive) return;
 
-    // Lean only changes the rider's posture. There is deliberately no walking/drive input.
+    // In ragdoll mode, RT latches the nearest hand to the floor or a side wall.
+    if (!pogoAttached && controls.grabPressed && surfaceGrabHand<0) {
+        float best=38.0f;
+        int bestHand=-1;
+        Vec2 bestAnchor;
+        const int hands[2]={LEFT_HAND,RIGHT_HAND};
+        for (int h=0;h<2;++h) {
+            const int local=hands[h];
+            if (detached[local]) continue;
+            const Vec2 p=world.points[base+local].position;
+            const float floorD=Length2D(0.0f,world.groundY-p.y);
+            if (p.x>world.leftWall+5.0f && p.x<world.rightWall-5.0f && floorD<best) {
+                best=floorD; bestHand=local; bestAnchor=Vec2(p.x,world.groundY);
+            }
+            const float leftD=Length2D(p.x-world.leftWall,0.0f);
+            if (p.y<world.groundY-4.0f && leftD<best) {
+                best=leftD; bestHand=local; bestAnchor=Vec2(world.leftWall,p.y);
+            }
+            const float rightD=Length2D(p.x-world.rightWall,0.0f);
+            if (p.y<world.groundY-4.0f && rightD<best) {
+                best=rightD; bestHand=local; bestAnchor=Vec2(world.rightWall,p.y);
+            }
+        }
+        if (bestHand>=0) {
+            surfaceGrabHand=bestHand;
+            surfaceGrabAnchor=bestAnchor;
+            VerletPoint& hand=world.points[base+bestHand];
+            hand.position=bestAnchor;
+            hand.previous=bestAnchor;
+            hand.pinned=true;
+            hand.inverseMass=0.0f;
+        }
+    }
+
+    // LT releases a surface grip first; otherwise it releases the pogo.
+    if (controls.releasePressed) {
+        if (surfaceGrabHand>=0) {
+            VerletPoint& hand=world.points[base+surfaceGrabHand];
+            hand.pinned=false;
+            hand.inverseMass=1.0f;
+            hand.previous=hand.position;
+            surfaceGrabHand=-1;
+        } else if (pogoAttached) {
+            pogoAttached=false;
+            for (int i=9;i<=12;++i)
+                if (links[i]>=0 && links[i]<(int)world.constraints.size())
+                    world.constraints[links[i]].stiffness=0.0f;
+        }
+    }
+
     VerletPoint& chest=world.points[base+CHEST];
     VerletPoint& head=world.points[base+HEAD];
-    const float lean=controls.lean*155.0f*dt;
-    chest.position.x+=lean;
-    chest.previous.x+=lean;
-    head.position.x+=lean*1.2f;
-    head.previous.x+=lean*1.2f;
+    if (pogoAttached) {
+        const float lean=controls.lean*155.0f*dt;
+        chest.position.x+=lean;
+        chest.previous.x+=lean;
+        head.position.x+=lean*1.2f;
+        head.previous.x+=lean*1.2f;
+    }
 
-    // Arm targets are relative to the chest. Move the hand points with a damped,
-    // speed-limited velocity so they retain ragdoll-like inertia rather than snapping.
-    const float targetX=controls.armX*43.0f;
-    const float targetY=controls.armY*43.0f;
+    // Radial stick magnitude controls arm extension: center = tucked, edge = extended.
+    float sx=controls.armX, sy=-controls.armY;
+    float stickLength=Length2D(sx,sy);
+    if (stickLength>1.0f) { sx/=stickLength; sy/=stickLength; stickLength=1.0f; }
+    const float reach=18.0f+stickLength*31.0f;
     for (int side=0;side<2;++side) {
         const int local=side==0?LEFT_HAND:RIGHT_HAND;
+        const int elbowLocal=side==0?LEFT_ELBOW:RIGHT_ELBOW;
         if (detached[local]) continue;
         VerletPoint& hand=world.points[base+local];
-        const float offset=side==0?-18.0f:18.0f;
-        const float tx=chest.position.x+offset+targetX;
-        const float ty=chest.position.y+targetY+10.0f;
+        if (surfaceGrabHand==local) continue;
+        const float shoulderOffset=side==0?-10.0f:10.0f;
+        float dx=sx, dy=sy;
+        if (stickLength<0.08f) { dx=side==0?-0.55f:0.55f; dy=0.83f; }
+        const float tx=chest.position.x+shoulderOffset+dx*reach;
+        const float ty=chest.position.y+dy*reach;
         float vx=hand.position.x-hand.previous.x;
         float vy=hand.position.y-hand.previous.y;
         const float desiredX=ClampFloat((tx-hand.position.x)*0.20f,-7.5f,7.5f);
@@ -115,14 +177,36 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
         hand.previous=hand.position;
         hand.position.x+=vx;
         hand.position.y+=vy;
+
+        // Two-bone inverse-kinematics elbow placement (upper/lower arm = 27 units).
+        const Vec2 shoulder(chest.position.x+shoulderOffset,chest.position.y);
+        const float hx=hand.position.x-shoulder.x, hy=hand.position.y-shoulder.y;
+        float d=Length2D(hx,hy);
+        if (d<0.01f) d=0.01f;
+        const float clampedD=ClampFloat(d,2.0f,53.8f);
+        const float midX=shoulder.x+hx*(clampedD/(2.0f*d));
+        const float midY=shoulder.y+hy*(clampedD/(2.0f*d));
+        const float height=sqrtf(27.0f*27.0f-(clampedD*0.5f)*(clampedD*0.5f));
+        const float perpX=-hy/d, perpY=hx/d;
+        const float bend=side==0?-1.0f:1.0f;
+        VerletPoint& elbow=world.points[base+elbowLocal];
+        const Vec2 elbowTarget(midX+perpX*height*bend,midY+perpY*height*bend);
+        elbow.previous=elbow.position;
+        elbow.position.x+=(elbowTarget.x-elbow.position.x)*ClampFloat(dt*18.0f,0.0f,1.0f);
+        elbow.position.y+=(elbowTarget.y-elbow.position.y)*ClampFloat(dt*18.0f,0.0f,1.0f);
     }
 
-    // LT releases either the currently held prop (handled by SampleLevel) or the pogo.
-    if (controls.releasePressed && pogoAttached) {
-        pogoAttached=false;
-        for (int i=9;i<=12;++i)
-            if (links[i]>=0 && links[i]<(int)world.constraints.size())
-                world.constraints[links[i]].stiffness=0.0f;
+    // Arm extension gives a small counter-pull on the upper body while mounted.
+    if (pogoAttached && stickLength>0.05f) {
+        const float pull=stickLength*12.0f*dt;
+        chest.position.x-=sx*pull;
+        chest.previous.x-=sx*pull;
+        chest.position.y-=sy*pull;
+        chest.previous.y-=sy*pull;
+        head.position.x-=sx*pull*0.45f;
+        head.position.y-=sy*pull*0.45f;
+        head.previous.x-=sx*pull*0.45f;
+        head.previous.y-=sy*pull*0.45f;
     }
 
     if (pogoAttached && pogoConstraint>=0 && pogoConstraint<(int)world.constraints.size()) {
