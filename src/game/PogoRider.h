@@ -14,14 +14,16 @@ public:
     bool IsBuilt() const { return base>=0; }
     bool IsAlive() const { return alive; }
     bool PogoAttached() const { return pogoAttached; }
-    bool HasSurfaceGrab() const { return surfaceGrabHand>=0; }
+    bool HasSurfaceGrab() const { return surfaceGrabHand>=0 || surfaceGrabHand2>=0; }
     bool IsLimbDetached(int localPoint) const { return localPoint>=0 && localPoint<POINT_COUNT ? detached[localPoint] : false; }
 private:
     int base;
     int pogoConstraint;
     int links[13];
     int surfaceGrabHand;
+    int surfaceGrabHand2;
     int surfaceGrabConstraint;
+    int surfaceGrabConstraint2;
     Vec2 surfaceGrabAnchor;
     bool pogoWasPressed;
     bool pogoAttached;
