@@ -20,17 +20,17 @@ void ControlEngine::Poll(GameControls& out) {
         havePrevious=false;
         return;
     }
+    const WORD buttons=state.Gamepad.wButtons;
+    const WORD oldButtons=previous.Gamepad.wButtons;
     out.moveX=NormalizeStick(state.Gamepad.sThumbLX,XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
     out.lean=NormalizeStick(state.Gamepad.sThumbRX,XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-    if (state.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) out.moveX=-1.0f;
-    if (state.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) out.moveX=1.0f;
-    out.pogo=(state.Gamepad.wButtons & XINPUT_GAMEPAD_A)!=0;
-    out.pausePressed=havePrevious &&
-        ((state.Gamepad.wButtons & XINPUT_GAMEPAD_START)!=0) &&
-        ((previous.Gamepad.wButtons & XINPUT_GAMEPAD_START)==0);
-    out.resetPressed=havePrevious &&
-        ((state.Gamepad.wButtons & XINPUT_GAMEPAD_BACK)!=0) &&
-        ((previous.Gamepad.wButtons & XINPUT_GAMEPAD_BACK)==0);
+    if (buttons & XINPUT_GAMEPAD_DPAD_LEFT) out.moveX=-1.0f;
+    if (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) out.moveX=1.0f;
+    out.pogo=(buttons & XINPUT_GAMEPAD_A)!=0;
+    out.confirmPressed=havePrevious && (buttons & XINPUT_GAMEPAD_A) && !(oldButtons & XINPUT_GAMEPAD_A);
+    out.backPressed=havePrevious && (buttons & XINPUT_GAMEPAD_B) && !(oldButtons & XINPUT_GAMEPAD_B);
+    out.pausePressed=havePrevious && (buttons & XINPUT_GAMEPAD_START) && !(oldButtons & XINPUT_GAMEPAD_START);
+    out.resetPressed=havePrevious && (buttons & XINPUT_GAMEPAD_BACK) && !(oldButtons & XINPUT_GAMEPAD_BACK);
     previous=state;
     havePrevious=true;
 }
