@@ -111,13 +111,14 @@ int main() {
     GameControls input;
     ScreenState screen=SCREEN_MENU;
     int menuSelection=0;
-    int pauseSelection=0;\n    bool pauseControls=false;
+    int pauseSelection=0;
+    bool pauseControls=false;
     ResetCourse(world,rider,level);
 
     DWORD previousTime=GetTickCount();
     float accumulator=0.0f;
-    bool pendingGrab=false;\n    bool pendingRelease=false;
-    bool pendingPogoDrop=false;
+    bool pendingGrab=false;
+    bool pendingRelease=false;
 
     for (;;) {
         const DWORD now=GetTickCount();
@@ -139,7 +140,6 @@ int main() {
             if (input.backPressed || input.confirmPressed) screen=SCREEN_MENU;
         } else if (screen==SCREEN_PLAYING) {
             if (input.pausePressed) { screen=SCREEN_PAUSED; pauseSelection=0; accumulator=0.0f; }
-            else if (input.backPressed) { screen=SCREEN_MENU; accumulator=0.0f; }
             else if (input.resetPressed) { ResetCourse(world,rider,level); accumulator=0.0f; }
             else {
                 int steps=0;
@@ -172,11 +172,15 @@ int main() {
             accumulator=0.0f;
             if (input.menuUpPressed) pauseSelection=(pauseSelection+2)%3;
             if (input.menuDownPressed) pauseSelection=(pauseSelection+1)%3;
-            if (input.backPressed) screen=SCREEN_PLAYING;
-            if (input.confirmPressed) {
-                if (pauseSelection==0) screen=SCREEN_PLAYING;
-                else if (pauseSelection==1) { ResetCourse(world,rider,level); screen=SCREEN_PLAYING; }
-                else screen=SCREEN_MENU;
+            if (pauseControls) {
+                if (input.backPressed || input.pausePressed || input.confirmPressed) pauseControls=false;
+            } else {
+                if (input.backPressed) screen=SCREEN_PLAYING;
+                if (input.confirmPressed) {
+                    if (pauseSelection==0) screen=SCREEN_PLAYING;
+                    else if (pauseSelection==1) pauseControls=true;
+                    else screen=SCREEN_MENU;
+                }
             }
         }
 
