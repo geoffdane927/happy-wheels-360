@@ -87,7 +87,7 @@ static void DrawCourse(Renderer& r, const VerletWorld& world, const PogoRider& r
     level.Draw(r);
     DrawRider(r,world,rider);
     r.Text(12.0f,12.0f,"SAMPLE COURSE",D3DCOLOR_XRGB(245,245,245),2.0f);
-    r.Text(12.0f,28.0f,"LEFT STICK LEAN  A HOLD/RELEASE LAUNCH  LT RELEASE  RT GRAB",D3DCOLOR_XRGB(205,215,225),1.4f);
+    r.Text(12.0f,28.0f,"LEAN  A POGO  RT GRAB  SPRING PADS LAUNCH RIDERS AND PROPS",D3DCOLOR_XRGB(205,215,225),1.4f);
     if (level.checkpointReached)
         r.Text(565.0f,20.0f,"CHECKPOINT",D3DCOLOR_XRGB(90,245,135),2.0f);
     if (level.finishReached)
@@ -164,6 +164,10 @@ int main() {
                     const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
                     const Vec2 rightHand=world.points[rider.PointIndex(PogoRider::RIGHT_HAND)].position;
                     level.Update(riderCenter,leftHand,rightHand,stepInput.grabPressed && !rider.HasSurfaceGrab(),stepInput.releasePressed,FIXED_DT);
+                    if (level.riderLaunched) for (int p=0;p<PogoRider::POINT_COUNT;++p) {
+                        VerletPoint& part=world.points[rider.PointIndex(p)];
+                        if (!part.pinned) part.previous.y+=level.riderLaunchSpeed*FIXED_DT;
+                    }
                     if (level.explosionJustTriggered) rider.ApplyBlast(world,level.explosionPosition,level.explosionRadius);
                     if (level.harpoonHit) {
                         for (int p=0;p<PogoRider::POINT_COUNT;++p) {
