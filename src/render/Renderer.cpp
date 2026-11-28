@@ -1,60 +1,22 @@
 #include "Renderer.h"
-#include <d3dx9.h>
 #include <math.h>
+#include "renderer_vs.h"
+#include "renderer_ps.h"
 
 #define SCREEN_W 800.0f
 #define SCREEN_H 480.0f
-
-// Xbox 360's D3D9 implementation requires an explicit programmable pipeline.
-// The desktop-style fixed-function FVF path used by the first renderer could
-// clear/present successfully while silently producing no visible geometry.
-static const char* g_vertexShaderSource =
-    "struct VS_IN { float4 Pos : POSITION0; float4 Col : COLOR0; };\n"
-    "struct VS_OUT { float4 Pos : POSITION0; float4 Col : COLOR0; };\n"
-    "VS_OUT main(VS_IN i) { VS_OUT o; o.Pos=i.Pos; o.Col=i.Col; return o; }\n";
-
-static const char* g_pixelShaderSource =
-    "float4 main(float4 color : COLOR0) : COLOR0 { return color; }\n";
 
 Renderer::Renderer()
     : device(NULL), d3d(NULL), vertexShader(NULL), pixelShader(NULL),
       vertexDeclaration(NULL) {}
 
 bool Renderer::CreateShaders() {
-    ID3DXBuffer* vertexCode=NULL;
-    ID3DXBuffer* pixelCode=NULL;
-    ID3DXBuffer* errors=NULL;
-
-    HRESULT hr=D3DXCompileShader(
-        g_vertexShaderSource,(UINT)strlen(g_vertexShaderSource),
-        NULL,NULL,"main","vs_2_0",0,&vertexCode,&errors,NULL);
-    if (errors) { errors->Release(); errors=NULL; }
-    if (FAILED(hr) || !vertexCode) {
-        if (vertexCode) vertexCode->Release();
-        return false;
-    }
-
-    hr=D3DXCompileShader(
-        g_pixelShaderSource,(UINT)strlen(g_pixelShaderSource),
-        NULL,NULL,"main","ps_2_0",0,&pixelCode,&errors,NULL);
-    if (errors) { errors->Release(); errors=NULL; }
-    if (FAILED(hr) || !pixelCode) {
-        vertexCode->Release();
-        if (pixelCode) pixelCode->Release();
-        return false;
-    }
-
-    hr=device->CreateVertexShader(
-        (const DWORD*)vertexCode->GetBufferPointer(),&vertexShader);
-    vertexCode->Release();
-    if (FAILED(hr) || !vertexShader) {
-        pixelCode->Release();
-        return false;
-    }
+    HRESULT hr=device->CreateVertexShader(
+        (const DWORD*)bs_renderer_vs,&vertexShader);
+    if (FAILED(hr) || !vertexShader) return false;
 
     hr=device->CreatePixelShader(
-        (const DWORD*)pixelCode->GetBufferPointer(),&pixelShader);
-    pixelCode->Release();
+        (const DWORD*)bs_renderer_ps,&pixelShader);
     if (FAILED(hr) || !pixelShader) return false;
 
     static const D3DVERTEXELEMENT9 elements[] = {
