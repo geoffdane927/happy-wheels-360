@@ -12,5 +12,6 @@ public:
     bool IsBuilt() const { return base>=0; }
 private:
     int base;
+    int pogoConstraint;
     bool pogoWasPressed;
 };
