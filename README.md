@@ -1,27 +1,27 @@
 # Happy Wheels 360
 
-A native Xbox 360 2D physics-platformer prototype inspired by Happy Wheels. The presentation is deliberately bloodless: impacts use cartoon effects, detachable ragdoll parts, and no blood textures or particles.
+A native Xbox 360 2D ragdoll-physics platformer prototype inspired by Happy Wheels. It is deliberately bloodless: impacts use cartoon effects and detachable ragdoll parts, with no blood textures, particles, or decals.
 
 ## Current prototype
 
 - Verlet point-mass physics with fixed-step integration, gravity, damping, and distance constraints.
-- Pogo-stick rider with spring compression/rebound and a B-button pogo release.
-- Detached-pogo mode: right stick aims both arms in two dimensions; X grabs or releases nearby bottles and basketballs.
-- Ragdoll damage: blasts can detach arms or legs; hits to the head, neck, chest, or pelvis are fatal. Fatal hits show a simple Rider Down overlay. No blood is rendered.
-- Sample course includes a harpoon launcher, breakable bottle, bouncing/grabbable basketball, mannequin character, checkpoint/finish trigger, and two proximity mines: a ground mine designed to detach legs without killing the rider, and an elevated mine designed for fatal torso hits; explosions are stylized expanding rings.
-- Title menu, controls page, pause menu, restart, and return-to-menu flow.
+- Pogo rider with a compressible spring. The rider cannot walk: the left stick leans the body, and holding A compresses the spring; releasing A launches.
+- LT releases a held object, or releases the pogo stick if no object is being held. RT grabs a nearby bottle or basketball.
+- Right stick points both arms in 2D. Hands use damped, speed-limited motion to preserve ragdoll inertia.
+- Blasts can detach arms or legs; hits to the head, neck, chest, or pelvis are fatal. No blood is rendered.
+- Sample course includes a harpoon launcher, breakable bottle, bouncing/grabbable basketball, mannequin, checkpoint/finish trigger, and stylized proximity mines.
+- Pause menu includes Resume, Controls, and Leave Level. Back restarts the level.
 
 ## Controls
 
-- Left stick / D-pad left-right: move.
-- Right stick: lean while holding the pogo; aim both arms when the pogo is dropped.
-- A: compress/release pogo spring.
-- B: let go of the pogo.
-- X: grab/release a nearby bottle or basketball while the pogo is dropped.
-- Start: pause / resume.
-- Xbox Back: restart.
-- Y: return to title menu.
-- D-pad up/down and A: menu navigation.
+- Left stick: lean the rider; it does not move the rider horizontally.
+- Hold A: compress the pogo spring.
+- Release A: launch/rebound.
+- LT: release the held object; if not holding an object, release the pogo stick.
+- RT: grab a nearby object.
+- Right stick: point both arms; movement is damped and speed-limited.
+- Start: pause; inspect controls or leave the level from the pause menu.
+- Back: restart the current level.
 
 ## Build
 
@@ -29,4 +29,4 @@ Add all C++ source files under src to a native Xbox 360 XDK C++ application proj
 
 ## Status
 
-This is an early gameplay scaffold. The source has **not yet been compiled or run on an Xbox 360**; treat the first XDK build as an integration test. The mine and damage rules are simple gameplay prototypes and need tuning after hardware testing.
+This source has not yet been compiled or run on an Xbox 360. Treat the first XDK build as an integration test; gameplay tuning will be needed after hardware testing.
