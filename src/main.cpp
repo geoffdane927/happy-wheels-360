@@ -81,7 +81,7 @@ static void DrawCourse(Renderer& r, const VerletWorld& world, const PogoRider& r
     level.Draw(r);
     DrawRider(r,world,rider);
     r.Text(12.0f,12.0f,"SAMPLE COURSE",D3DCOLOR_XRGB(245,245,245),2.0f);
-    r.Text(12.0f,28.0f,"B DROP POGO  X GRAB RELEASE  RIGHT STICK ARMS",D3DCOLOR_XRGB(205,215,225),1.4f);
+    r.Text(12.0f,28.0f,"LEFT STICK LEAN  A HOLD/RELEASE LAUNCH  LT RELEASE  RT GRAB",D3DCOLOR_XRGB(205,215,225),1.4f);
     if (level.checkpointReached)
         r.Text(565.0f,20.0f,"CHECKPOINT",D3DCOLOR_XRGB(90,245,135),2.0f);
     if (level.finishReached)
@@ -116,7 +116,7 @@ int main() {
 
     DWORD previousTime=GetTickCount();
     float accumulator=0.0f;
-    bool pendingGrab=false;
+    bool pendingGrab=false;\n    bool pendingRelease=false;
     bool pendingPogoDrop=false;
 
     for (;;) {
@@ -127,7 +127,7 @@ int main() {
         accumulator+=frameTime;
         controls.Poll(input);
         if (screen==SCREEN_PLAYING && input.grabPressed) pendingGrab=true;
-        if (screen==SCREEN_PLAYING && input.pogoDropPressed) pendingPogoDrop=true;
+        if (screen==SCREEN_PLAYING && input.releasePressed) pendingRelease=true;
 
         if (screen==SCREEN_MENU) {
             if (input.menuUpPressed || input.menuDownPressed) menuSelection=1-menuSelection;
@@ -146,15 +146,15 @@ int main() {
                 while (accumulator>=FIXED_DT && steps<5) {
                     GameControls stepInput=input;
                     stepInput.grabPressed=pendingGrab;
-                    stepInput.pogoDropPressed=pendingPogoDrop;
+                    stepInput.releasePressed=pendingRelease;
                     pendingGrab=false;
-                    pendingPogoDrop=false;
+                    pendingRelease=false;
                     rider.Update(world,stepInput,FIXED_DT);
                     world.Step(FIXED_DT);
                     const Vec2 riderCenter=world.points[rider.PointIndex(PogoRider::HIP)].position;
                     const Vec2 leftHand=world.points[rider.PointIndex(PogoRider::LEFT_HAND)].position;
                     const Vec2 rightHand=world.points[rider.PointIndex(PogoRider::RIGHT_HAND)].position;
-                    level.Update(riderCenter,leftHand,rightHand,(!rider.PogoAttached() && stepInput.grabPressed),FIXED_DT);
+                    level.Update(riderCenter,leftHand,rightHand,stepInput.grabPressed,stepInput.releasePressed,FIXED_DT);
                     if (level.explosionJustTriggered) rider.ApplyBlast(world,level.explosionPosition,level.explosionRadius);
                     if (level.harpoonHit) {
                         for (int p=0;p<PogoRider::POINT_COUNT;++p) {
@@ -186,12 +186,12 @@ int main() {
         } else if (screen==SCREEN_CONTROLS) {
             renderer.Rect(0,0,800,480,D3DCOLOR_XRGB(23,31,46));
             renderer.Text(115.0f,75.0f,"CONTROLS",D3DCOLOR_XRGB(245,245,250),4.0f);
-            renderer.Text(120.0f,170.0f,"LEFT STICK MOVE",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,215.0f,"RIGHT STICK LEAN",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,260.0f,"A COMPRESS POGO",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,305.0f,"START PAUSE",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,350.0f,"XBOX BACK RESET  Y RETURN",D3DCOLOR_XRGB(220,230,240),2.5f);
-            renderer.Text(120.0f,390.0f,"B DROP POGO  X GRAB  RIGHT STICK AIM ARMS",D3DCOLOR_XRGB(220,230,240),1.6f);
+            renderer.Text(120.0f,170.0f,"LEFT STICK LEAN",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,215.0f,"RIGHT STICK POINT ARMS",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,260.0f,"HOLD A COMPRESS / RELEASE TO LAUNCH",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,305.0f,"LT RELEASE  RT GRAB OBJECTS",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,350.0f,"START PAUSE  BACK RESTART",D3DCOLOR_XRGB(220,230,240),2.5f);
+            renderer.Text(120.0f,390.0f,"NO WALKING: LEAN, BALANCE AND CONTROL BOTH ARMS",D3DCOLOR_XRGB(220,230,240),1.6f);
         } else {
             DrawCourse(renderer,world,rider,level);
             if (!rider.IsAlive()) {
