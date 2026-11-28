@@ -47,7 +47,6 @@ void SampleLevel::Update(const Vec2& riderPosition, const Vec2& leftHand,
                 }
             }
         }
-    }
 
     for (size_t i=0;i<objects.size();++i) {
         TestObject& o=objects[i];
