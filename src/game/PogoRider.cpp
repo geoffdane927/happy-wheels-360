@@ -202,16 +202,20 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
     VerletPoint& pogoTop=world.points[base+POGO_TOP];
     VerletPoint& pogoBottom=world.points[base+POGO_BOTTOM];
     if (pogoAttached) {
-        // Keep the pogo vertical and actively rotate the rider into an upright pose.
+        // Keep the pogo vertical. The rider follows an upright pose, but the
+        // left stick rotates the whole torso around the handlebar instead of
+        // merely shoving the torso sideways (which caused the handstand lock).
         MovePointWithoutVelocity(pogoBottom,Vec2(pogoTop.position.x,pogoBottom.position.y),ClampFloat(dt*12.0f,0.0f,0.35f));
-        const Vec2 targetHip(pogoTop.position.x,pogoTop.position.y-18.0f);
-        const Vec2 targetChest(pogoTop.position.x,pogoTop.position.y-45.0f);
-        const Vec2 targetNeck(pogoTop.position.x,pogoTop.position.y-66.0f);
-        const Vec2 targetHead(pogoTop.position.x,pogoTop.position.y-88.0f);
-        MovePointWithoutVelocity(world.points[base+HIP],targetHip,0.38f);
-        MovePointWithoutVelocity(chest,targetChest,0.38f);
-        MovePointWithoutVelocity(world.points[base+NECK],targetNeck,0.38f);
-        MovePointWithoutVelocity(head,targetHead,0.38f);
+        const float leanAngle=ClampFloat(controls.lean,-1.0f,1.0f)*0.72f;
+        const float ca=cosf(leanAngle), sa=sinf(leanAngle);
+        const Vec2 targetHip(pogoTop.position.x+sa*18.0f,pogoTop.position.y-ca*18.0f);
+        const Vec2 targetChest(pogoTop.position.x+sa*45.0f,pogoTop.position.y-ca*45.0f);
+        const Vec2 targetNeck(pogoTop.position.x+sa*66.0f,pogoTop.position.y-ca*66.0f);
+        const Vec2 targetHead(pogoTop.position.x+sa*88.0f,pogoTop.position.y-ca*88.0f);
+        MovePointWithoutVelocity(world.points[base+HIP],targetHip,0.55f);
+        MovePointWithoutVelocity(chest,targetChest,0.55f);
+        MovePointWithoutVelocity(world.points[base+NECK],targetNeck,0.55f);
+        MovePointWithoutVelocity(head,targetHead,0.55f);
 
         // The hands follow the handlebar; feet follow the two foot pegs.
         const int mountPoints[4]={LEFT_HAND,RIGHT_HAND,LEFT_FOOT,RIGHT_FOOT};
@@ -228,11 +232,6 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
                 p.position=mountTargets[i]; p.previous=mountTargets[i];
             }
         }
-        const float lean=controls.lean*85.0f*dt;
-        chest.position.x+=lean; chest.previous.x+=lean;
-        world.points[base+HIP].position.x+=lean*0.55f;
-        world.points[base+HIP].previous.x+=lean*0.55f;
-        head.position.x+=lean*1.2f; head.previous.x+=lean*1.2f;
     } else if (surfaceGrabHand>=0 || surfaceGrabHand2>=0) {
         // Lean now drives the torso around the planted hand for floor crawling.
         const float crawl=controls.lean*115.0f*dt;
@@ -292,8 +291,18 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
         DistanceConstraint& spring=world.constraints[pogoConstraint];
         spring.restLength=controls.pogo ? 40.0f : 66.0f;
         if (pogoWasPressed && !controls.pogo) {
-            VerletPoint& pogoBottom=world.points[base+POGO_BOTTOM];
-            pogoBottom.previous.y+=230.0f*dt;
+            // A gentle, vertical spring rebound. Spread the impulse through
+            // the rider's torso so the launch scales with the character mass
+            // instead of kicking the pogo sideways through a single point.
+            const float launchSpeed=72.0f;
+            pogoBottom.previous.y+=launchSpeed*dt;
+            const int bodyPoints[4]={HIP,CHEST,NECK,HEAD};
+            const float share[4]={0.30f,0.24f,0.16f,0.10f};
+            for (int i=0;i<4;++i) {
+                VerletPoint& body=world.points[base+bodyPoints[i]];
+                if (!body.pinned && !detached[bodyPoints[i]])
+                    body.previous.y+=launchSpeed*share[i]*dt;
+            }
         }
     }
     pogoWasPressed=controls.pogo;
