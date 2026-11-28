@@ -100,6 +100,9 @@ void PogoRider::Update(VerletWorld& world, const GameControls& controls, float d
         head.position.x+=lean*1.25f;
         head.previous.x+=lean*1.25f;
     } else {
+        if (links[3]>=0) world.constraints[links[3]].stiffness=0.0f;
+        if (links[4]>=0) world.constraints[links[4]].stiffness=0.0f;
+        if (links[7]>=0) world.constraints[links[7]].stiffness=0.0f;
         // With the pogo released, the right stick directly aims both hands in 2D.
         const float targetX=controls.armX*42.0f;
         const float targetY=controls.armY*42.0f;
